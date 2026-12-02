@@ -1,0 +1,5 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Git 훅은 sh로 실행되므로 Windows에서도 LF를 유지한다
+.husky/* text eol=lf
