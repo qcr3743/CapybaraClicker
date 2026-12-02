@@ -63,6 +63,7 @@ Unity에서 더 지키는 것:
 
 - 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
+- 싱글톤은 `_instance`와 `Instance`를 클래스마다 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다. 예: `public class GameManager : SingletonBehaviour<GameManager>`. `Awake`가 필요하면 `protected override void Awake()`에서 `base.Awake()`를 먼저 부른다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - `Update` 같은 Unity 메서드에는 내용을 길게 채우지 않고 메서드로 분리한다.
 - 재사용하지 않는 코드는 과하게 추상화하지 않는다. 메서드 분리는 1~2단계까지만 한다. 예: `Clicker`는 `Update` → `HandleClick`까지만 나눈다. `HandleClick` 안의 단계(좌표 변환, 콜라이더 감지, 카피바라 때리기)는 다른 곳에서 다시 쓰지 않으면 메서드로 빼지 않고 주석으로 구분한다.
