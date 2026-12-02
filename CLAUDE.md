@@ -4,10 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 게임
 
-세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다.
+세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다. Unity `6000.3.22f1`과 URP 2D Renderer(`Assets/Settings/Renderer2D.asset`)를 기준으로 하며, 씬은 `Assets/00_Scene/GameScene.unity` 하나다(빌드 설정에도 이 씬만 있다).
 
-- Unity `6000.3.22f1`, URP 2D Renderer (`Assets/Settings/Renderer2D.asset`).
-- 씬은 `Assets/00_Scene/GameScene.unity` 하나이며 빌드 설정에도 이 씬만 있다.
 - 1080×2400은 UI 프리팹 CanvasScaler의 기준 해상도다 (`HUD`, `UI_Login`: Scale With Screen Size, Match 0.5).
 
 ## 범위
@@ -31,29 +29,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 파일 자리
 
-- 새 에셋은 `Assets` 아래의 기존 번호 폴더(`00_Scene` ~ `07_Data`)에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`에 둔다.
-- 프리팹은 `Assets/02_Prefab`의 `Ingame/`(Stage, Capybara, Duck, DamageFloater)과 `UI/`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다.
-- `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
-- Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹 수정과 에셋 이동은 Unity Editor에서 하고, `.meta` 파일은 에셋과 함께 관리한다.
-
-## 씬 구조 (GameScene)
-
-- 루트 묶음은 `--- Click ---`, `--- Sound ---`, `--- Manager ---`, `--- Game ---`, `--- UI ---` 다섯 개다. 새 오브젝트도 맞는 묶음 아래에 둔다.
-- `Main Camera`와 `Global Light 2D`는 묶음 밖 루트에 있다.
-- `BGM`은 `--- Sound ---` 아래에 있다.
-- EventSystem과 InputSystemUIInputModule은 별도 자식이 아니라 `--- UI ---` 오브젝트에 직접 붙어 있다. `HUD` 프리팹은 `--- UI ---` 아래에 있다.
-- `Stage`, `Capybara`, `Duck` 프리팹은 `--- Game ---` 아래에 있다.
-- `Capybara` 프리팹: 루트에 Box Collider 2D, 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
+- 새 에셋은 `Assets` 아래의 기존 번호 폴더에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`에 둔다.
+- 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다. `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
+- GameScene의 Hierarchy는 `--- Manager ---`, `--- Click ---`, `--- Game ---`, `--- UI ---` 네 묶음이다. 새 오브젝트도 맞는 묶음 아래에 둔다. `Main Camera`와 `Global Light 2D`는 묶음 밖에, `BGM`은 `--- Manager ---` 아래에, `EventSystem`은 `--- UI ---` 아래에 있다.
+- `Stage`, `Capybara`, `Duck` 프리팹은 `--- Game ---` 아래에, `HUD` 프리팹은 `--- UI ---` 아래에 있다. `Capybara`의 루트에 Box Collider 2D가 있고 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
+- Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹 수정과 에셋 이동은 Unity Editor에서 하고 `.meta` 파일은 에셋과 함께 관리한다.
 
 ## UI
 
 - 제공 UI 프리팹과 자식 이름을 그대로 사용한다. 코드로 UI를 새로 만들지 않는다.
-- uGUI와 TextMeshPro를 사용한다. 기본 TMP 글꼴(LiberationSans) 대신 `Assets/06_Font`에 있는 SDF 폰트 에셋을 쓰고, 세로 화면에서 배치를 확인한다.
+- uGUI와 TextMeshPro를 사용한다. 기본 TMP 글꼴 대신 `Assets/06_Font`의 `LilitaOne SDF`와 `ONE-Mobile-POP SDF` 에셋을 쓰고 세로 화면에서 배치를 확인한다.
 
 ## 입력
 
 - 신형 Input System만 쓴다. 누름은 `Pointer.current`로 받고 `Input.GetMouseButtonDown`은 쓰지 않는다.
-- 액션 파일은 `Assets/Settings/InputSystem_Actions.inputactions`다. uGUI EventSystem에는 InputSystemUIInputModule을 쓴다.
+- 액션 파일은 `Assets/Settings/InputSystem_Actions.inputactions`다. uGUI의 EventSystem에는 InputSystemUIInputModule을 쓴다.
 
 ## 코드 규칙
 
@@ -74,6 +64,8 @@ Unity에서 더 지키는 것:
 - 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
+- `Update` 같은 Unity 메서드에는 내용을 길게 채우지 않고 메서드로 분리한다.
+- 재사용하지 않는 코드는 과하게 추상화하지 않는다. 메서드 분리는 1~2단계까지만 한다. 예: `Clicker`는 `Update` → `HandleClick`까지만 나눈다. `HandleClick` 안의 단계(좌표 변환, 콜라이더 감지, 카피바라 때리기)는 다른 곳에서 다시 쓰지 않으면 메서드로 빼지 않고 주석으로 구분한다.
 
 ## 작업 방식
 
