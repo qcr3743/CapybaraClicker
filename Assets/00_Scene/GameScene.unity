@@ -1383,13 +1383,38 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7668686390072262661, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1973576247}
   m_SourcePrefab: {fileID: 100100000, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
 --- !u!224 &962287236 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7560257623488981022, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
   m_PrefabInstance: {fileID: 962287235}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1076016814 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8782942177595095465, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 962287235}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1120695407 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7359785119719825122, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 962287235}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1150952634
 GameObject:
   m_ObjectHideFlags: 0
@@ -1695,6 +1720,25 @@ Transform:
   - {fileID: 77946739}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1973576245 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7668686390072262661, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 962287235}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1973576247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1973576245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f426e9f6d28495408d94afb2f5d55eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_Currency
+  _goldText: {fileID: 1076016814}
+  _gemText: {fileID: 1120695407}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
