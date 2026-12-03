@@ -686,6 +686,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1128465112}
+    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1128465113}
+    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1128465114}
+    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1128465115}
   m_SourcePrefab: {fileID: 100100000, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
 --- !u!4 &901528112 stripped
 Transform:
@@ -1474,6 +1483,51 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e366432c15f7e049b144871c3aef0a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackContainer
+--- !u!114 &1128465113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128465106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26196e292b255e94798850b28939642d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShakeFeedback
+  _cameraTransform: {fileID: 0}
+  _shakeDuration: 0.15
+  _shakeStrength: 0.15
+  _shakeVibrato: 20
+  _shakeRandomness: 90
+--- !u!114 &1128465114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128465106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e74bfb49df932344d91bb7f8d5560504, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFeedback
+  _damageFloaterPrefab: {fileID: 3404020728948031500, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _randomOffsetRange: {x: 0.3, y: 0.2}
+--- !u!114 &1128465115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128465106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6b380e7360de034ba96c7942ce78493, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectFeedback
+  _effectPrefab: {fileID: 8680598818964007281, guid: 8a898e6b26513c1b213495ea704fd8b4, type: 3}
+  _effectLifetime: 1
 --- !u!1 &1150952634
 GameObject:
   m_ObjectHideFlags: 0
