@@ -23,7 +23,7 @@ description: IFeedback을 구현하는 새 피드백 컴포넌트(<이름>Feedba
 
 ## 작업 순서
 
-1. **필요한 것 확인**: `Play(ClickInfo clickInfo)`의 매개변수 중 무엇을 쓸지, 새 연출에 필요한 참조(SpriteRenderer, Camera, 프리팹 등)와 조절값(세기, 시간, 색 등)을 정리한다. 범위 밖 기능(CLAUDE.md의 "만들지 않는 것", 예: 오브젝트 풀링)이 필요해 보이면 사용자에게 먼저 묻는다.
+1. **필요한 것 확인**: `Play(ClickInfo clickInfo)`의 매개변수 중 무엇을 쓸지, 새 연출에 필요한 참조(SpriteRenderer, Camera, 프리팹 등)와 조절값(세기, 시간, 색 등)을 정리한다. 범위 밖 기능(CLAUDE.md의 "만들지 않는 것")이 필요해 보이면 사용자에게 먼저 묻는다.
 2. **기존 파일을 바꿔야 하면 멈춤**: `Capybara`, `FeedbackContainer`, `IFeedback`, `ClickInfo`, `GameManager`나 기존 피드백을 바꿔야만 만들 수 있다면(예: `ClickInfo`에 없는 정보가 필요함), 파일을 만들기 전에 멈추고 무엇을 왜 바꿔야 하는지 알린 뒤 답을 기다린다.
 3. **파일 하나만 만듦**: `Assets/01_Script/Ingame/Feedback/<이름>Feedback.cs` 하나만 만든다. `.meta`는 Unity가 만들게 둔다. 다른 파일, 씬, 프리팹은 건드리지 않는다.
 4. **검사**:
@@ -40,6 +40,7 @@ description: IFeedback을 구현하는 새 피드백 컴포넌트(<이름>Feedba
 - 필수 Inspector 칸이 비어 있으면 조용히 건너뛰지 않는다. `Awake`에서 확인해 `Debug.LogError($"{nameof(<이름>Feedback)}: <칸 이름>이 비어 있습니다.", this);`로 알린다. `Play`에서 `if (x == null) return;`으로 넘어가지 않는다.
 - `Update` 같은 Unity 메서드에는 `private`을 적고 내용을 길게 채우지 않는다. 한 번만 쓰는 단계는 메서드로 빼지 않고 주석으로 구분한다.
 - Microsoft .NET 컨벤션: 공백 4칸, 중괄호는 새 줄, private 필드 `_camelCase`, 지역 변수 `camelCase`.
+- 프리팹을 생성하는 피드백은 `Instantiate`/`Destroy` 대신 `LeanPool.Spawn`/`LeanPool.Despawn`(`using Lean.Pool;`)을 쓴다. 보고할 때 `--- Manager ---/Pools` 아래에 그 프리팹의 `LeanGameObjectPool`이 필요한지 함께 알린다.
 - 씬과 프리팹은 건드리지 않는다. 붙이고 연결하는 일은 사용자에게 안내만 한다.
 
 ## 보고할 것
