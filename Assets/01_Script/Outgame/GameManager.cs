@@ -32,7 +32,5 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 재화가 바뀌었음을 구독자에게 알린다
         OnCurrencyChanged?.Invoke();
-
-        Debug.Log($"Gold: {_gold}");
     }
 }
