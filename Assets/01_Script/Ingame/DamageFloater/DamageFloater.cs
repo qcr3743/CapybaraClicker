@@ -1,9 +1,10 @@
 using DG.Tweening;
+using Lean.Pool;
 using TMPro;
 using UnityEngine;
 
-// 맞은 자리에 대미지 숫자를 띄워 튀어나오고 떠오르며 흐려진 뒤 사라지게 하는 클래스
-public class DamageFloater : MonoBehaviour
+// 맞은 자리에 대미지 숫자를 띄워 튀어나오고 떠오르며 흐려진 뒤 풀로 돌아가게 하는 클래스
+public class DamageFloater : MonoBehaviour, IPoolable
 {
     [Header("글자")]
     [SerializeField] private TextMeshPro _damageText;
@@ -50,13 +51,25 @@ public class DamageFloater : MonoBehaviour
         _damageText.text = "+" + clickInfo.Damage.ToFormattedString();
         _damageText.color = color;
 
-        // 튀어나오기, 떠오르기, 흐려지기를 한 Sequence로 묶고 끝나면 지운다
+        // 튀어나오기, 떠오르기, 흐려지기를 한 Sequence로 묶고 끝나면 풀로 돌려보낸다
         _sequence?.Kill();
         _sequence = DOTween.Sequence();
         _sequence.Insert(0f, transform.DOScale(targetScale, _popDuration).SetEase(Ease.OutBack));
         _sequence.Insert(0f, transform.DOMoveY(transform.position.y + _riseHeight, _riseDuration));
         _sequence.Insert(_fadeDelay, DOTween.To(() => _damageText.alpha, alpha => _damageText.alpha = alpha, 0f, _fadeDuration));
-        _sequence.OnComplete(() => Destroy(gameObject));
+        _sequence.OnComplete(() => LeanPool.Despawn(this));
+    }
+
+    public void OnSpawn()
+    {
+        // 다시 꺼낼 때 초기화는 Show에서 위치·크기·글자·색을 모두 다시 정하므로 할 일이 없다
+    }
+
+    public void OnDespawn()
+    {
+        // 풀로 돌아갈 때 남은 Tween을 끊는다
+        _sequence?.Kill();
+        _sequence = null;
     }
 
     private void OnDestroy()
