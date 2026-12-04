@@ -1,5 +1,11 @@
 using System;
 
+// 값 객체: 값의 성질을 가지면서 객체와 가틍ㄴ 규칙을 가진 타임
+// (double)값의 성질
+// - 값으로 비교 한다
+// - 값이 같으면 같다
+// - 불면: 수정이 아니라 새로 할당
+
 // 재화 종류와 금액을 한 값으로 묶은, 만든 뒤에는 바뀌지 않는 값 객체.
 public readonly struct Currency : IEquatable<Currency>, IComparable<Currency>
 {
