@@ -18,7 +18,7 @@ public class FlashFeedback : MonoBehaviour, IFeedback
 
     public void Play(ClickInfo clickInfo)
     {
-        // 2. Color
+        // 이전 번쩍임을 끊고 번쩍임 색에서 원래 색으로 되돌린다
         _spriteRenderer.DOKill();
         _spriteRenderer.color = _flashColor;
         _spriteRenderer.DOColor(_originalColor, _flashDuration);

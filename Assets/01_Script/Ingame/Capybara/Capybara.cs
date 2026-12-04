@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-// 클릭을 하면 카피바라 맞고 싶다
+// 맞으면 대미지만큼 골드를 주고 피드백을 재생하는 카피바라
 public class Capybara : MonoBehaviour
 {
     private FeedbackContainer _feedbackContainer;

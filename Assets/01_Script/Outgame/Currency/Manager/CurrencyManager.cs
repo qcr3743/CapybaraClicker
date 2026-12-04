@@ -8,7 +8,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
     private readonly double[] _balances = new double[(int)CurrencyType.Count];
     public double  Get(CurrencyType type) => _balances[(int)type];
     
-    // 골드나 젬이 바뀌면 알린다. 누가 듣는지는 모른다
+    // 재화가 바뀌면 바뀐 종류를 알린다. 누가 듣는지는 모른다
     public event Action<CurrencyType> OnCurrencyChanged;
 
     // 규칙 1.매니저는 UI를 모른다
@@ -21,7 +21,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
             return;
         }
         
-        // 골드를 더한다
+        // 해당 종류의 잔액을 더한다
         _balances[(int)type] += amount;
 
         // 재화가 바뀌었음을 구독자에게 알린다

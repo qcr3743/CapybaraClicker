@@ -11,7 +11,7 @@ public class ScaleFeedback : MonoBehaviour, IFeedback
 
     public void Play(ClickInfo clickInfo)
     {
-        // 1. Punch
+        // 이전 움찔을 끊고 원래 크기에서 다시 움찔한다
         transform.DOKill();
         transform.localScale = Vector3.one;
         transform.DOPunchScale(Vector3.one * _punchScale, _punchDuration, _punchVibrato, _punchElasticity);
