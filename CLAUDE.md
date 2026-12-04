@@ -63,8 +63,8 @@ Unity에서 더 지키는 것:
 
 - 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
-- 싱글톤은 `_instance`와 `Instance`를 클래스마다 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다. 예: `public class GameManager : SingletonBehaviour<GameManager>`. `Awake`가 필요하면 `protected override void Awake()`에서 `base.Awake()`를 먼저 부른다.
-- 매니저는 UI를 모른다. 매니저 코드에서 UI 클래스를 참조하거나 UI의 메서드를 부르지 않는다. 데이터가 바뀌면 매니저는 `event Action`으로 알리기만 하고(예: `GameManager.OnCurrencyChanged`), UI가 그 이벤트를 구독해 스스로 갱신한다. UI는 `Update`에서 매 프레임 갱신하지 않는다. 구독한 이벤트는 오브젝트가 사라질 때 해제한다.
+- 싱글톤은 `_instance`와 `Instance`를 클래스마다 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`의 `SingletonBehaviour<T>`를 상속한다. 예: `public class CurrencyManager : SingletonBehaviour<CurrencyManager>`. `Awake`가 필요하면 `protected override void Awake()`에서 `base.Awake()`를 먼저 부른다.
+- 매니저는 UI를 모른다. 매니저 코드에서 UI 클래스를 참조하거나 UI의 메서드를 부르지 않는다. 데이터가 바뀌면 매니저는 `event Action`으로 알리기만 하고(예: `CurrencyManager.OnCurrencyChanged`), UI가 그 이벤트를 구독해 스스로 갱신한다. UI는 `Update`에서 매 프레임 갱신하지 않는다. 구독한 이벤트는 오브젝트가 사라질 때 해제한다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - `Update` 같은 Unity 메서드에는 내용을 길게 채우지 않고 메서드로 분리한다.
 - 클릭마다 반복해서 생기는 오브젝트(대미지 숫자, 이펙트)는 `Instantiate`/`Destroy` 대신 `Assets/Plugins/CW/LeanPool`의 `LeanPool.Spawn`/`LeanPool.Despawn`을 쓴다. 풀은 GameScene의 `--- Manager ---/Pools` 아래에 프리팹마다 `LeanGameObjectPool`로 둔다. 다시 꺼낼 때 초기화가 필요하면 `IPoolable`을 구현하고, 풀에 들어가는 프리팹의 ParticleSystem Stop Action은 Destroy로 두지 않는다.
@@ -77,3 +77,5 @@ Unity에서 더 지키는 것:
 - 따로 말하지 않으면 브랜치는 `main` 하나만 쓴다. 새 브랜치를 만들지 않고 `main`에 커밋하고 푸시한다.
 - 커밋은 변경 사항을 한 번에 몰아서 하지 않고 의미 있는 작업 단위로 나눈다. 예: 지침 수정, Skill 추가, 기능 추가는 각각 따로 커밋한다. 에셋과 그 `.meta`는 같은 커밋에 넣는다.
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
+- `Assets/01_Script/Ingame` 아래 C# 파일을 다룰 때는 `.claude/rules/ingame.md`의 인게임 구조를 따른다.
+- `Assets/01_Script/Outgame`과 `Assets/01_Script/UI` 아래 C# 파일을 다룰 때는 `.claude/rules/outgame.md`의 아웃게임 구조를 따른다.
