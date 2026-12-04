@@ -30,6 +30,6 @@ public class UI_Currency : MonoBehaviour
     {
         // 바뀐 재화에 맞는 텍스트를 골라 잔액을 적는다 (골드가 아니면 젬 텍스트)
         TextMeshProUGUI text = type == CurrencyType.Gold ? _goldText : _gemText;
-        text.text = CurrencyManager.Instance.Get(type).ToFormattedString();
+        text.text = CurrencyManager.Instance.Get(type).ToString();
     }
 }
