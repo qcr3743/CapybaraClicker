@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 업그레이드 기획 테이블과 저장된 레벨로 업그레이드를 만들고 레벨을 관리하는 매니저. 구매는 하지 않는다.
+public class UpgradeManager : SingletonBehaviour<UpgradeManager>
+{
+    [SerializeField] private UpgradeSpecTableSO _specTable;
+
+    private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+
+    // 레벨을 저장하고 불러오는 곳. 어떻게 저장하는지는 모른다.
+    private IUpgradeRepository _repository;
+
+    // 업그레이드 레벨이 오르면 오른 종류를 알린다. 누가 듣는지는 모른다.
+    public event Action<UpgradeType> OnUpgradeChanged;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        // 중복으로 생겨 제거되는 인스턴스면 아무것도 하지 않는다.
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // 테이블에 다섯 종류가 한 번씩 있는지 확인한다.
+        ValidateSpecTable();
+
+        // 저장소를 정한다.
+        _repository = new PlayerPrefsUpgradeRepository();
+
+        // 테이블의 줄마다 저장된 레벨을 불러와 업그레이드를 만든다. 최대 레벨이 줄었으면 범위 안으로 맞춘다.
+        foreach (UpgradeSpec spec in _specTable.Specs)
+        {
+            int level = Mathf.Clamp(_repository.Load(spec.Type), 0, spec.MaxLevel);
+            _upgrades.Add(spec.Type, new Upgrade(spec, level));
+        }
+    }
+
+    public Upgrade Get(UpgradeType type)
+    {
+        // 종류에 맞는 업그레이드를 돌려준다.
+        return _upgrades[type];
+    }
+
+    public bool TryLevelUp(UpgradeType type)
+    {
+        // 레벨을 올리지 못하면 실패로 돌려준다.
+        if (!_upgrades[type].TryLevelUp())
+        {
+            return false;
+        }
+
+        // 오른 레벨을 저장한다.
+        _repository.Save(type, _upgrades[type].Level);
+
+        // 레벨이 올랐음을 구독자에게 알린다.
+        OnUpgradeChanged?.Invoke(type);
+        return true;
+    }
+
+    private void ValidateSpecTable()
+    {
+        // 테이블이 연결되지 않았으면 만들 수 없다.
+        if (_specTable == null)
+        {
+            throw new InvalidOperationException($"{nameof(UpgradeManager)}: 업그레이드 테이블(UpgradeSpecTableSO)이 연결되지 않았습니다.");
+        }
+
+        // 종류마다 몇 번 나오는지 센다.
+        var counts = new Dictionary<UpgradeType, int>();
+        foreach (UpgradeSpec spec in _specTable.Specs)
+        {
+            counts.TryGetValue(spec.Type, out int count);
+            counts[spec.Type] = count + 1;
+        }
+
+        // 빠진 종류와 겹친 종류를 모은다.
+        var missing = new List<UpgradeType>();
+        var duplicated = new List<UpgradeType>();
+        foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+        {
+            counts.TryGetValue(type, out int count);
+            if (count == 0)
+            {
+                missing.Add(type);
+            }
+            else if (count > 1)
+            {
+                duplicated.Add(type);
+            }
+        }
+
+        // 정의되지 않은 종류가 들어 있는지 본다.
+        var unknown = new List<UpgradeType>();
+        foreach (UpgradeType type in counts.Keys)
+        {
+            if (!Enum.IsDefined(typeof(UpgradeType), type))
+            {
+                unknown.Add(type);
+            }
+        }
+
+        // 하나라도 문제가 있으면 무엇이 문제인지 적어 예외를 던진다.
+        if (missing.Count > 0 || duplicated.Count > 0 || unknown.Count > 0)
+        {
+            var problems = new List<string>();
+            if (missing.Count > 0)
+            {
+                problems.Add($"빠진 종류: {string.Join(", ", missing)}");
+            }
+            if (duplicated.Count > 0)
+            {
+                problems.Add($"겹친 종류: {string.Join(", ", duplicated)}");
+            }
+            if (unknown.Count > 0)
+            {
+                problems.Add($"정의되지 않은 종류: {string.Join(", ", unknown)}");
+            }
+            throw new InvalidOperationException($"{nameof(UpgradeManager)}: 업그레이드 테이블 '{_specTable.name}'에 종류마다 한 줄씩 있어야 합니다. {string.Join(" / ", problems)}");
+        }
+    }
+}
