@@ -1,24 +1,34 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 로그인 화면에서 이메일·비밀번호 입력을 받고 안내 글을 보여 주는 UI 클래스.
+// 로그인 화면에서 이메일·비밀번호 입력을 받고, 성공하면 로딩 화면을 보이며 GameScene을 여는 UI 클래스.
 public class UI_Login : MonoBehaviour
 {
+    private const string GameSceneName = "GameScene";
+
     [SerializeField] private TMP_InputField _emailInput;
     [SerializeField] private TMP_InputField _passwordInput;
     [SerializeField] private TextMeshProUGUI _messageText;
     [SerializeField] private Button _loginButton;
+    [SerializeField] private GameObject _loginPanel;
+    [SerializeField] private GameObject _loadingPanel;
+    [SerializeField] private Slider _progressSlider;
+    [SerializeField] private TextMeshProUGUI _progressText;
 
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
+    private bool _isLoading;
 
     private void Start()
     {
         // 가입·로그인 유스케이스를 만든다.
         _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
-        // 처음에는 안내 글을 비워 둔다.
+        // 처음에는 안내 글을 비우고 로딩 화면을 숨긴다.
         _messageText.text = string.Empty;
+        _loadingPanel.SetActive(false);
 
         // 로그인 버튼 클릭을 받을 함수를 연결한다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
@@ -32,6 +42,12 @@ public class UI_Login : MonoBehaviour
 
     private void OnLoginButtonClicked()
     {
+        // 이미 게임 씬을 불러오는 중이면 다시 처리하지 않는다.
+        if (_isLoading)
+        {
+            return;
+        }
+
         // 두 칸의 글자를 유스케이스에 넘겨 가입하거나 로그인한다.
         AuthResult result = _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
@@ -46,6 +62,37 @@ public class UI_Login : MonoBehaviour
         string message = $"로그인 성공! {AccountManager.Instance.Email}";
         _messageText.text = message;
         Debug.Log(message);
+
+        // 로딩 화면을 보이며 게임 씬을 불러온다.
+        StartCoroutine(LoadGameScene());
+    }
+
+    private IEnumerator LoadGameScene()
+    {
+        // 두 번 불러오지 않도록 불러오는 중임을 표시한다.
+        _isLoading = true;
+
+        // 로그인 패널을 끄고 로딩 패널을 켠다.
+        _loginPanel.SetActive(false);
+        _loadingPanel.SetActive(true);
+        SetProgress(0f);
+
+        // 게임 씬을 비동기로 불러오기 시작한다.
+        AsyncOperation operation = SceneManager.LoadSceneAsync(GameSceneName);
+
+        // 다 불러올 때까지 매 프레임 진행률을 보인다. progress는 0.9까지 오른 뒤 씬 활성화 단계로 넘어간다.
+        while (!operation.isDone)
+        {
+            SetProgress(Mathf.Clamp01(operation.progress / 0.9f));
+            yield return null;
+        }
+    }
+
+    private void SetProgress(float progress)
+    {
+        // 슬라이더와 「72%」 같은 글자로 진행률을 보인다.
+        _progressSlider.value = progress;
+        _progressText.text = $"{Mathf.RoundToInt(progress * 100f)}%";
     }
 
     private static string GetFailMessage(AuthFailReason? reason)
