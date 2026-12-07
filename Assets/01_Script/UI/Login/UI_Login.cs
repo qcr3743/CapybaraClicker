@@ -18,6 +18,8 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
+    private readonly EmailSpecification _emailSpecification = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
     private bool _isLoading;
 
@@ -32,12 +34,53 @@ public class UI_Login : MonoBehaviour
 
         // 로그인 버튼 클릭을 받을 함수를 연결한다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+
+        // 두 칸의 글자가 바뀔 때마다 규칙을 검사하도록 연결한다.
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
+
+        // 처음 입력 상태로 로그인 버튼을 켜거나 끈다.
+        ValidateInputs();
     }
 
     private void OnDestroy()
     {
-        // 연결한 버튼 클릭 함수를 해제한다.
+        // 연결한 버튼 클릭 함수와 입력 검사 함수를 해제한다.
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
+    }
+
+    private void OnInputChanged(string _)
+    {
+        // 글자가 바뀌면 두 칸을 다시 검사한다.
+        ValidateInputs();
+    }
+
+    private void ValidateInputs()
+    {
+        // 두 칸이 각 명세를 지키는지 본다.
+        string email = _emailInput.text;
+        string password = _passwordInput.text;
+        bool isEmailValid = _emailSpecification.IsSatisfiedBy(email);
+        bool isPasswordValid = _passwordSpecification.IsSatisfiedBy(password);
+
+        // 둘 다 지킬 때만 로그인 버튼을 켠다.
+        _loginButton.interactable = isEmailValid && isPasswordValid;
+
+        // 글자를 적었는데 틀린 칸이 있으면 이메일부터 이유를 보이고, 아니면 안내 글을 비운다.
+        if (!isEmailValid && !string.IsNullOrEmpty(email))
+        {
+            _messageText.text = _emailSpecification.ErrorMessage;
+        }
+        else if (!isPasswordValid && !string.IsNullOrEmpty(password))
+        {
+            _messageText.text = _passwordSpecification.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
     }
 
     private void OnLoginButtonClicked()
