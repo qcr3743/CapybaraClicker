@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 업그레이드 기획 테이블과 저장된 레벨로 업그레이드를 만들고 레벨을 관리하는 매니저. 구매는 하지 않는다.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    // 로그인한 이메일이 없을 때 돌아갈 씬.
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
@@ -40,13 +44,29 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 테이블에 다섯 종류가 한 번씩 있는지 확인한다.
         ValidateSpecTable();
 
-        // 저장소를 정한다.
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 이메일을 받는다. 로그인하지 않고 GameScene을 바로 플레이했으면 없다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
 
-        // 테이블의 줄마다 저장된 레벨을 불러와 업그레이드를 만든다. 최대 레벨이 줄었으면 범위 안으로 맞춘다.
+        if (string.IsNullOrEmpty(email))
+        {
+            // 이메일이 없으면 경고를 남기고 로그인 씬을 연다. 다른 매니저가 이미 열었으면 다시 열지 않는다.
+            Debug.LogWarning($"{nameof(UpgradeManager)}: 로그인한 이메일이 없어 업그레이드 레벨을 불러올 수 없습니다. {LoginSceneName}을 엽니다.");
+            if (!SceneManager.GetSceneByName(LoginSceneName).IsValid())
+            {
+                SceneManager.LoadScene(LoginSceneName);
+            }
+        }
+        else
+        {
+            // 이메일을 넘겨 계정마다 따로 저장하는 저장소를 만든다.
+            _repository = new PlayerPrefsUpgradeRepository(email);
+        }
+
+        // 테이블의 줄마다 저장된 레벨을 불러와 업그레이드를 만든다. 저장소가 없으면 씬이 바뀌기 전까지 레벨 0으로 둔다. 최대 레벨이 줄었으면 범위 안으로 맞춘다.
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
-            int level = Mathf.Clamp(_repository.Load(spec.Type), 0, spec.MaxLevel);
+            int savedLevel = _repository != null ? _repository.Load(spec.Type) : 0;
+            int level = Mathf.Clamp(savedLevel, 0, spec.MaxLevel);
             _upgrades.Add(spec.Type, new Upgrade(spec, level));
         }
     }
