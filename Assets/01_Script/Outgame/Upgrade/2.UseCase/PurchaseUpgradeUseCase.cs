@@ -19,11 +19,26 @@ public class PurchaseUpgradeUseCase
     // 실행
     public bool Execute(UpgradeType type)
     {
-        if (!CanExecute(type)) return false;
+        // 실행할 수 있는지 다시 확인한다.
+        if (!CanExecute(type))
+        {
+            return false;
+        }
 
+        // 비용을 쓴다. 못 쓰면 레벨을 올리지 않는다.
         Currency cost = UpgradeManager.Instance.Get(type).Cost;
-        CurrencyManager.Instance.TrySpend(cost);
+        if (!CurrencyManager.Instance.TrySpend(cost))
+        {
+            return false;
+        }
 
-        return UpgradeManager.Instance.TryLevelUp(type);
+        // 레벨을 올린다. 못 올리면 쓴 비용을 돌려준다.
+        if (!UpgradeManager.Instance.TryLevelUp(type))
+        {
+            CurrencyManager.Instance.Add(cost);
+            return false;
+        }
+
+        return true;
     }
 }
