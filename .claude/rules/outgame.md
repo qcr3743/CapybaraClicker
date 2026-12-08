@@ -47,3 +47,4 @@ paths:
 | --- | --- | --- | --- |
 | `CurrencyManager` | 골드·젬 잔액을 갖고 저장하며, 바뀌면 `OnCurrencyChanged`로 알린다. `Capybara.Hit`이 `Add`로 골드를 더한다 | `--- Manager ---/CurrencyManager` | `Outgame/Currency/3.Manager/CurrencyManager.cs` |
 | `UpgradeManager` | 업그레이드 레벨을 갖고, `ClickPower`·`AutoPower`를 읽을 때마다 레벨로 계산한다. `Clicker`·`AutoClicker`가 읽는다 | `--- Manager ---/UpgradeManager` | `Outgame/Upgrade/3.Manager/UpgradeManager.cs` |
+| `FeverManager` | 피버 게이지(누른 횟수)와 남은 시간을 갖고, 바뀌면 `OnFeverChanged`로 알린다(피버 중에는 매 프레임). 저장하지 않는다. `Capybara.Hit`이 `DamageMultiplier`를 읽고, 손 클릭이면 `AddClick`을 부른다 | `--- Manager ---/FeverManager` | `Outgame/Fever/3.Manager/FeverManager.cs` |

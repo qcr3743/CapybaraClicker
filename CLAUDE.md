@@ -26,11 +26,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 업그레이드 | UpgradeType, UpgradeSpec |
 | 계정 | Account, PlayerId |
 | 출석 | AttendanceManager |
+| 피버 모드 | Fever, FeverManager |
 
 ## 파일 자리
 
 - 새 에셋은 `Assets` 아래의 기존 번호 폴더에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`에 둔다.
-- 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다. `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
+- 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup, UI_FeverGauge)로 나눈다. `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
 - GameScene의 Hierarchy는 `--- Manager ---`, `--- Click ---`, `--- Game ---`, `--- UI ---` 네 묶음이다. 새 오브젝트도 맞는 묶음 아래에 둔다. `Main Camera`와 `Global Light 2D`는 묶음 밖에, `BGM`은 `--- Manager ---` 아래에, `EventSystem`은 `--- UI ---` 아래에 있다.
 - `Stage`, `Capybara`, `Duck` 프리팹은 `--- Game ---` 아래에, `HUD` 프리팹은 `--- UI ---` 아래에 있다. `Capybara`의 루트에 Box Collider 2D가 있고 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
 - Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹 수정과 에셋 이동은 Unity Editor에서 하고 `.meta` 파일은 에셋과 함께 관리한다.
