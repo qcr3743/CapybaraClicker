@@ -1,13 +1,13 @@
 ---
 name: test-scenarios
-description: issues.md의 이슈 하나를 구현하기 전에 클래스·메서드·프로퍼티 시그니처를 먼저 정하고, 그 시그니처와 완료 조건으로 정상·경계·예외 테스트 시나리오를 뽑아 docs/features/{기능}/issue-{N}.md에 적는다. "/test-scenarios 1", "이슈 1 시그니처 정하기", "테스트 시나리오 뽑기", "구현 전에 테스트 케이스 정리"처럼 이슈 구현을 시작하기 전에 쓴다. 다음 단계에서 이 시나리오를 실패하는 테스트로 바꾼다.
+description: issues.md의 이슈 하나를 구현하기 전에 클래스·메서드·프로퍼티 시그니처를 먼저 정하고, 그 시그니처와 완료 조건으로 정상·경계·예외 테스트 시나리오를 뽑아 docs/features/{기능}/issue-{N}.md에 적는다. "/test-scenarios fever 1", "피버 이슈 1 시그니처 정하기", "테스트 시나리오 뽑기", "구현 전에 테스트 케이스 정리"처럼 이슈 구현을 시작하기 전에 쓴다. 다음 단계에서 이 시나리오를 실패하는 테스트로 바꾼다.
 ---
 
 # test-scenarios
 
 `docs/features/{기능}/issues.md`의 이슈 하나를 받아, 구현 전에 **시그니처**와 **테스트 시나리오**를 `docs/features/{기능}/issue-{N}.md`에 적는다. 이 Skill의 결과는 문서뿐이다. 다음 단계에서 이 시나리오를 실패하는 EditMode 테스트로 바꾼다.
 
-입력: 이슈 번호 `$ARGUMENTS` (예: `/test-scenarios 1`)
+입력: 기능 이름과 이슈 번호 `$ARGUMENTS` (예: `/test-scenarios fever 1`). 기능 이름을 먼저 쓴다. 기능 이름은 `docs/features/` 아래 폴더 이름이다.
 
 ## 원칙
 
@@ -47,13 +47,14 @@ description: issues.md의 이슈 하나를 구현하기 전에 클래스·메서
 
 ### 0. 이슈 찾기
 
-1. `$ARGUMENTS`에서 이슈 번호 N을 읽는다. 숫자가 없으면 멈추고 번호를 묻는다.
-2. `docs/features/*/issues.md`를 찾는다.
-   - 하나면 그 기능을 쓴다.
-   - 여러 개면 멈추고 어느 기능인지 묻는다(`$ARGUMENTS`에 기능 이름이 함께 있으면 그것을 쓴다. 예: `/test-scenarios attendance 2`).
-   - 없으면 멈추고 `feature-planner`로 이슈를 먼저 만들라고 알린다.
-3. issues.md에 "## 이슈 N."이 없으면 멈추고 알린다.
-4. `issue-{N}.md`가 이미 있으면 내용을 보여 주고, 이어서 할지 새로 쓸지 묻는다. 덮어쓰지 않는다.
+1. `$ARGUMENTS`에서 기능 이름과 이슈 번호 N을 읽는다. 첫 단어가 기능 이름, 그다음이 번호다(예: `fever 1`). 번호가 없으면 멈추고 번호를 묻는다.
+2. 기능을 정한다.
+   - 기능 이름이 있으면 `docs/features/{기능}/`을 쓴다. 그 폴더가 없으면 멈추고 `docs/features/` 아래 폴더 목록을 보여 준다.
+   - 기능 이름 없이 번호만 있으면 `docs/features/` 아래 폴더가 하나일 때만 그 폴더를 쓴다. 둘 이상이면 멈추고 폴더 목록을 보여 주며 `/test-scenarios fever 1`처럼 기능 이름을 붙여 다시 부르라고 알린다. 어느 기능인지 짐작하지 않는다.
+3. `docs/features/{기능}/issues.md`가 없으면 멈추고 `feature-planner`로 이슈를 먼저 만들라고 알린다.
+4. issues.md에 "## 이슈 N."이 없으면 멈추고 알린다.
+5. `docs/features/{기능}/issue-{N}.md`가 이미 있으면 내용을 보여 주고, 이어서 할지 새로 쓸지 묻는다. 덮어쓰지 않는다.
+6. 이후 단계의 `issues.md`, `issue-{N}.md`, `prd.md`, `spec-fixed.md`는 모두 이 `docs/features/{기능}/` 폴더의 것이다. 멈춤 지점 메시지의 첫 줄에 기능과 이슈(예: `fever 이슈 1`)를 적는다.
 
 ### 1. 읽고 시그니처 정하기
 

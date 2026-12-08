@@ -1,13 +1,13 @@
 ---
 name: tdd-refactor
-description: tdd-green으로 테스트를 통과시킨 뒤, EditMode 테스트가 계속 통과하는 상태를 지키면서 이번 이슈에서 만들거나 바꾼 코드의 구조를 고친다. 중복·이름·단일 책임·불필요한 복잡도·규칙 위반을 점검해 목록을 승인받고, 하나씩 고칠 때마다 테스트를 돌린다. "/tdd-refactor 1", "이슈 1 리팩터링", "TDD Refactor 단계", "Green 뒤 정리"처럼 쓴다.
+description: tdd-green으로 테스트를 통과시킨 뒤, EditMode 테스트가 계속 통과하는 상태를 지키면서 이번 이슈에서 만들거나 바꾼 코드의 구조를 고친다. 중복·이름·단일 책임·불필요한 복잡도·규칙 위반을 점검해 목록을 승인받고, 하나씩 고칠 때마다 테스트를 돌린다. "/tdd-refactor fever 1", "피버 이슈 1 리팩터링", "TDD Refactor 단계", "Green 뒤 정리"처럼 쓴다.
 ---
 
 # tdd-refactor
 
 TDD의 Refactor 단계다. **동작은 그대로 두고** 이번 이슈의 코드 구조만 고친다. 고칠 때마다 EditMode 테스트를 모두 돌려, 통과하는 상태를 한 번도 깨지 않는다.
 
-입력: 이슈 번호 `$ARGUMENTS` (예: `/tdd-refactor 1`)
+입력: 기능 이름과 이슈 번호 `$ARGUMENTS` (예: `/tdd-refactor fever 1`). 기능 이름을 먼저 쓴다. 기능 이름은 `docs/features/` 아래 폴더 이름이다.
 
 ## 원칙
 
@@ -28,6 +28,7 @@ TDD의 Refactor 단계다. **동작은 그대로 두고** 이번 이슈의 코�
 
 | 단계 | 하는 일 | 멈춤 |
 | --- | --- | --- |
+| 0 | 기능과 이슈 찾기 | 막히면 멈춤 |
 | 1 | 규칙 읽기 | — |
 | 2 | EditMode 테스트가 모두 통과하는지 확인 | 실패가 있으면 멈춤 |
 | 3 | 이번 이슈에서 바뀐 파일 찾기 | — |
@@ -37,9 +38,18 @@ TDD의 Refactor 단계다. **동작은 그대로 두고** 이번 이슈의 코�
 | 7 | 깨지면 되돌리고 다른 방법 | — |
 | 8 | 전·후 알리기 | — |
 
+### 0. 기능과 이슈 찾기
+
+1. `$ARGUMENTS`에서 기능 이름과 이슈 번호 N을 읽는다. 첫 단어가 기능 이름, 그다음이 번호다(예: `fever 1`). 번호가 없으면 멈추고 묻는다.
+2. 기능을 정한다.
+   - 기능 이름이 있으면 `docs/features/{기능}/`을 쓴다. 그 폴더가 없으면 멈추고 `docs/features/` 아래 폴더 목록을 보여 준다.
+   - 기능 이름 없이 번호만 있으면 `docs/features/` 아래 폴더가 하나일 때만 그 폴더를 쓴다. 둘 이상이면 멈추고 폴더 목록을 보여 주며 `/tdd-refactor fever 1`처럼 기능 이름을 붙여 다시 부르라고 알린다. 어느 기능인지 짐작하지 않는다. 다른 기능 폴더에 같은 번호의 `issue-{N}.md`가 있어도 그것을 쓰지 않는다.
+3. `docs/features/{기능}/issue-{N}.md`가 없으면 멈추고 `test-scenarios`부터 하라고 알린다.
+4. 이후 단계의 `issue-{N}.md`는 모두 이 폴더의 것이다. 승인 요청과 결과 첫 줄 위에 기능과 이슈(예: `fever 이슈 1`)를 적는다.
+
 ### 1. 규칙 읽기
 
-`CLAUDE.md`와 `.claude/rules/`의 규칙 파일(`outgame.md`, `ingame.md` 등)을 모두 읽는다. 4단계 "규칙 위반"의 기준이다. issue-{N}.md(시그니처)와 기존 패턴 파일(`Outgame/Upgrade/`의 `Upgrade`, `UpgradeManager` 등)도 읽어 둔다.
+`CLAUDE.md`와 `.claude/rules/`의 규칙 파일(`outgame.md`, `ingame.md` 등)을 모두 읽는다. 4단계 "규칙 위반"의 기준이다. `docs/features/{기능}/issue-{N}.md`(시그니처)와 기존 패턴 파일(`Outgame/Upgrade/`의 `Upgrade`, `UpgradeManager` 등)도 읽어 둔다.
 
 ### 2. 테스트부터 확인
 

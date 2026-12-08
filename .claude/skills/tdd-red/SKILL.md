@@ -1,13 +1,13 @@
 ---
 name: tdd-red
-description: test-scenarios로 승인된 docs/features/{기능}/issue-{N}.md의 시그니처와 테스트 시나리오를, 시그니처대로 만든 빈 껍데기(stub)와 실패하는 NUnit EditMode 테스트로 바꾼다. EditMode 테스트를 돌려 새 테스트가 모두 NotImplementedException으로 실패하고 기존 테스트는 통과하는지 확인한다. "/tdd-red 1", "이슈 1 실패하는 테스트 만들기", "시나리오를 테스트로", "TDD Red 단계"처럼 시나리오 승인 뒤 구현 전에 쓴다.
+description: test-scenarios로 승인된 docs/features/{기능}/issue-{N}.md의 시그니처와 테스트 시나리오를, 시그니처대로 만든 빈 껍데기(stub)와 실패하는 NUnit EditMode 테스트로 바꾼다. EditMode 테스트를 돌려 새 테스트가 모두 NotImplementedException으로 실패하고 기존 테스트는 통과하는지 확인한다. "/tdd-red fever 1", "피버 이슈 1 실패하는 테스트 만들기", "시나리오를 테스트로", "TDD Red 단계"처럼 시나리오 승인 뒤 구현 전에 쓴다.
 ---
 
 # tdd-red
 
 `docs/features/{기능}/issue-{N}.md`의 **승인된 시그니처와 시나리오**를 실패하는 테스트로 바꾼다. TDD의 Red 단계다. 구현은 다음 단계에서 한다.
 
-입력: 이슈 번호 `$ARGUMENTS` (예: `/tdd-red 1`)
+입력: 기능 이름과 이슈 번호 `$ARGUMENTS` (예: `/tdd-red fever 1`). 기능 이름을 먼저 쓴다. 기능 이름은 `docs/features/` 아래 폴더 이름이다.
 
 ## 원칙
 
@@ -31,8 +31,12 @@ description: test-scenarios로 승인된 docs/features/{기능}/issue-{N}.md의 
 
 ### 0. 문서 찾기와 확인
 
-1. `$ARGUMENTS`에서 이슈 번호 N을 읽는다. 없으면 멈추고 묻는다.
-2. `docs/features/*/issue-{N}.md`를 찾는다. 여러 기능에 있으면 멈추고 어느 기능인지 묻는다(`/tdd-red attendance 2`처럼 기능 이름을 함께 받을 수 있다). 없으면 멈추고 `test-scenarios`를 먼저 하라고 알린다.
+1. `$ARGUMENTS`에서 기능 이름과 이슈 번호 N을 읽는다. 첫 단어가 기능 이름, 그다음이 번호다(예: `fever 1`). 번호가 없으면 멈추고 묻는다.
+2. 기능을 정한다.
+   - 기능 이름이 있으면 `docs/features/{기능}/`을 쓴다. 그 폴더가 없으면 멈추고 `docs/features/` 아래 폴더 목록을 보여 준다.
+   - 기능 이름 없이 번호만 있으면 `docs/features/` 아래 폴더가 하나일 때만 그 폴더를 쓴다. 둘 이상이면 멈추고 폴더 목록을 보여 주며 `/tdd-red fever 1`처럼 기능 이름을 붙여 다시 부르라고 알린다. 어느 기능인지 짐작하지 않는다. 다른 기능 폴더에 같은 번호의 `issue-{N}.md`가 있어도 그것을 쓰지 않는다.
+   - `docs/features/{기능}/issue-{N}.md`가 없으면 멈추고 `test-scenarios {기능} N`을 먼저 하라고 알린다.
+   - 이후 단계의 `issue-{N}.md`, `issues.md`, `spec-fixed.md`는 모두 이 폴더의 것이다. 결과 첫 줄 위에 기능과 이슈(예: `fever 이슈 1`)를 적는다.
 3. issue-{N}.md에 "시그니처"와 "테스트 시나리오" 절이 모두 있는지 본다. 없으면 멈춘다.
 4. 테스트 파일 자리를 정한다. issue-{N}.md에 적힌 "테스트 파일"을 쓴다. 적혀 있지 않으면 issues.md 머리말의 테스트 폴더(예: `Assets/01_Script/Tests/Editor/Attendance`)에 `<대상 타입>Tests.cs`로 정하고, 정한 자리를 결과에 알린다.
 5. 시그니처의 파일이 이미 있으면 덮어쓰지 않는다. 시그니처와 비교해 모자란 멤버만 더하고, 이미 구현이 있는 멤버는 건드리지 않는다. 이미 있는 멤버의 시그니처가 문서와 다르면 멈추고 알린다.
