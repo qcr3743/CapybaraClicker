@@ -112,7 +112,7 @@ description: issues.md의 이슈 하나를 구현하기 전에 클래스·메서
 
 ### 5. 시나리오 적기
 
-뽑은 시나리오를 `issue-{N}.md` 아래쪽 "테스트 시나리오" 절에 대상별로 묶어 적는다.
+뽑은 시나리오를 `issue-{N}.md` 아래쪽 "테스트 시나리오" 절에 대상별로 묶어 적는다. 절 맨 위에 "테스트 파일" 줄로 테스트 파일 경로를 적는다. 폴더는 issues.md 머리말의 테스트 폴더(예: `Assets/01_Script/Tests/Editor/Attendance`)를 쓰고, 파일 이름은 `<대상 타입>Tests.cs`로 한다. 대상 타입이 여럿이어도 한 도메인 규칙이면 파일 하나로 묶을 수 있으며, 여러 파일이면 파일마다 어느 대상인지 적는다. 다음 단계(`tdd-red`)가 이 줄을 읽는다.
 
 ### 6. 완료 조건과 대조
 
@@ -164,6 +164,8 @@ public class Xxx : IReadOnlyXxx, IEquatable<Xxx>
 | `CanClaim` | 없음 | — |
 
 ## 테스트 시나리오
+
+- 테스트 파일: `Assets/01_Script/Tests/Editor/<도메인>/<대상 타입>Tests.cs`
 
 ### <대상>
 
