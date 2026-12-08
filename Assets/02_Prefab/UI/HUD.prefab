@@ -544,6 +544,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
   _button: {fileID: 5208946201157087590}
   _popup: {fileID: 0}
+  _redDot: {fileID: 2526500252365705811}
 --- !u!1 &2526500252365705811
 GameObject:
   m_ObjectHideFlags: 0
