@@ -1,6 +1,6 @@
 ---
 name: tdd-auto-loop
-description: docs/features/{기능}/issues.md의 이슈를 CLAUDE.md의 「TDD 이슈 사이클」 순서(시나리오 → Red → Green → 완료 조건 검증 → Refactor → 커밋)로 사람에게 묻지 않고 끝까지 돌린다. 단계마다 서브에이전트를 따로 띄우고 결과는 JSON으로만 받는다. 화면 연결과 Play 확인은 하지 않고, 끝날 때 사람이 Play로 볼 목록을 남긴다. "/tdd-auto-loop 2", "/tdd-auto-loop 2-5", "이슈 자율 루프"처럼 쓴다.
+description: docs/features/{기능}/issues.md의 이슈를 CLAUDE.md의 「TDD 이슈 사이클」 순서(시나리오 → Red → Green → 화면 연결과 Play 확인 → 완료 조건 검증 → Refactor → 커밋)로 사람에게 묻지 않고 끝까지 돌린다. 단계마다 서브에이전트를 따로 띄우고 결과는 JSON으로만 받는다. 「Play로 확인」 완료 조건도 사람 대신 Unity Editor의 Play 모드에서 직접 확인하고, 기기 날짜 변경처럼 Editor에서 할 수 없는 것만 사람에게 남긴다. "/tdd-auto-loop 2", "/tdd-auto-loop 2-5", "이슈 자율 루프"처럼 쓴다.
 argument-hint: "[기능] <이슈 번호 | 시작-끝>"
 disable-model-invocation: true
 ---
@@ -20,10 +20,10 @@ disable-model-invocation: true
 - **사람에게 묻지 않는다.** 하위 Skill의 ⏸ 승인은 스스로 통과한다. 모호하면 STOP한다.
 - **이 세션은 코드 본문을 보지 않는다.** `.cs` 파일을 Read·Grep·cat으로 열지 않는다. 코드는 서브에이전트만 본다. 이 세션이 보는 것은 서브에이전트의 JSON, `git status`·`git diff --name-only`·`git hash-object` 같은 파일 이름·해시 수준의 출력, `docs/`의 문서뿐이다.
 - **단계마다 서브에이전트를 따로 띄운다.** Task 도구(Agent 도구)로 띄우고, 앞 단계의 대화를 넘기지 않는다. 필요한 것(기능, 이슈 번호, 앞 단계 JSON의 값)만 요청에 적는다. `run_in_background: false`로 띄워 결과를 기다린다.
-- **Green과 완료 조건 검증은 반드시 다른 서브에이전트다.** 검증은 `ac-verifier` 에이전트로만 한다.
-- **사이클 4단계(화면 연결과 Play 확인)는 하지 않는다.** 매니저·UI·씬·프리팹·`.asset`을 만들거나 고치지 않는다. 「Play로 확인」 완료 조건은 끝날 때 목록으로 남긴다.
+- **만든 서브에이전트와 확인하는 서브에이전트는 다르다.** Green과 완료 조건 검증, 화면 연결과 Play 확인은 각각 다른 서브에이전트가 한다. 검증은 `ac-verifier` 에이전트로만 한다.
+- **사이클 4단계(화면 연결과 Play 확인)도 한다.** 화면 연결 서브에이전트가 매니저·UI·씬·프리팹을 연결하고, 다른 서브에이전트가 Unity Editor의 Play 모드에서 「Play로 확인」 완료 조건을 하나씩 확인한다. 사람에게는 Editor에서 할 수 없어 `cannotCheck`로 남은 조건만 넘긴다.
 - **이번 이슈의 파일만 커밋한다.** 푸시는 하지 않는다.
-- 진행은 한 줄씩 쓴다: `[이슈 2][Red] OK`, `[이슈 2][Green] FAIL(1/3)`, `[이슈 2][Green] STOP(3번 실패)`. 단계 사이에 다른 설명을 붙이지 않는다.
+- 진행은 한 줄씩 쓴다: `[이슈 2][Red] OK`, `[이슈 2][Green] FAIL(1/3)`, `[이슈 2][Play] FAIL(1/3)`, `[이슈 2][Green] STOP(3번 실패)`. 단계 사이에 다른 설명을 붙이지 않는다.
 - 대답과 문서는 한국어로 쓴다.
 
 ## 자율 모드 꼬리말
@@ -60,12 +60,16 @@ disable-model-invocation: true
 | 1 | general-purpose | 시나리오 (`test-scenarios`) | 모양 틀림 1번 |
 | 2 | general-purpose | Red (`tdd-red`) | 모양 틀림 1번 |
 | 3 | general-purpose | Green (`tdd-green`) | 최대 3번 |
-| 4 | `ac-verifier` | 완료 조건 검증 | 모양 틀림 1번 |
-| 5 | general-purpose | Refactor (`tdd-refactor`) | 모양 틀림 1번 |
-| 6 | 이 세션 | 이슈 결과 절 만들기 | — |
-| 7 | general-purpose | 커밋 | 모양 틀림 1번 |
+| 4a | general-purpose | 화면 연결 | 4a+4b를 한 회로 최대 3회 |
+| 4b | general-purpose (4a와 다른 서브에이전트) | Play 확인 | (4a와 함께 셈) |
+| 5 | `ac-verifier` | 완료 조건 검증 | 모양 틀림 1번 |
+| 6 | general-purpose | Refactor (`tdd-refactor`), 필요하면 Play 다시 확인 | 모양 틀림 1번 |
+| 7 | 이 세션 | 이슈 결과 절 만들기 | — |
+| 8 | general-purpose | 커밋 | 모양 틀림 1번 |
 
-1단계에서 `editModeConditions`가 0이면 2·3단계를 건너뛴다(`[이슈 N][Red] SKIP(EditMode 완료 조건 없음)`). 그때 5단계도 바뀐 코드가 없으므로 건너뛴다. 「Play로 확인」 목록은 그대로 남긴다.
+- 1단계에서 `editModeConditions`가 0이면 2·3단계를 건너뛴다(`[이슈 N][Red] SKIP(EditMode 완료 조건 없음)`). 4단계는 그대로 한다.
+- 1단계에서 `playConditions`가 비어 있으면 4b를 건너뛴다(`[이슈 N][Play] SKIP(Play로 확인 완료 조건 없음)`). 4a는 이슈 설명·시그니처에 화면 쪽 일이 있으면 한다. 없으면 4a도 건너뛴다(`[이슈 N][연결] SKIP(연결할 것 없음)`).
+- 6단계(Refactor)는 3·4a단계에서 바뀐 `.cs`가 하나도 없을 때만 건너뛴다.
 
 ### 0. 사전 점검 (이 세션)
 
@@ -75,7 +79,7 @@ disable-model-invocation: true
 4. `issue-{N}.md`가 이미 있으면 STOP(reason: `이미 시작한 이슈`). 덮어쓰거나 이어서 하지 않는다.
 5. `git status --porcelain --untracked-files=no`가 비어 있는지 본다. 추적하는 파일에 커밋하지 않은 변경이 있으면 STOP.
 6. 지금 있는 추적되지 않은 파일 목록(`git status --porcelain`의 `??` 줄)을 **시작 전 목록**으로 적어 둔다. 커밋에서 뺀다.
-7. Unity Editor가 이 프로젝트를 열고 있는지 `unity recompile --no-banner`로 본다(본문 출력은 읽지 않고 성공 여부만 본다). 연결할 수 없으면 STOP(EditMode 완료 조건이 없는 이슈면 건너뛴다).
+7. Unity Editor가 이 프로젝트를 열고 있는지 `unity recompile --no-banner`로 본다(본문 출력은 읽지 않고 성공 여부만 본다). 연결할 수 없으면 STOP. 화면 연결과 Play 확인에 Editor가 꼭 필요하므로 건너뛰지 않는다.
 
 범위를 돌릴 때는 이슈마다 0단계를 다시 한다. 앞 이슈가 커밋되었으므로 5번을 통과해야 한다.
 
@@ -150,7 +154,7 @@ disable-model-invocation: true
 
 **이 세션의 STOP 판단**: `status`가 STOP, `failures.other > 0`, `passedAtStart.unexpected > 0`, `failures.notImplemented + failures.notYetDoing + passedAtStart.allowed != newTests`, `newTests != scenarios.total` 중 하나라도 맞으면 STOP.
 
-**Red가 OK면** 테스트 파일마다 `git hash-object <테스트 파일>`을 적어 둔다(3·5단계에서 테스트를 고쳤는지 본다).
+**Red가 OK면** 테스트 파일마다 `git hash-object <테스트 파일>`을 적어 둔다(3·4a·6단계에서 테스트를 고쳤는지 본다).
 
 ### 3. Green (최대 3번)
 
@@ -185,18 +189,111 @@ disable-model-invocation: true
 
 | 결과 | 할 일 |
 | --- | --- |
-| `OK`, `failingAfter == 0`, 테스트 파일 해시가 Red 때와 같음 | `[이슈 N][Green] OK` → 4단계 |
+| `OK`, `failingAfter == 0`, 테스트 파일 해시가 Red 때와 같음 | `[이슈 N][Green] OK` → 4a단계 |
 | `OK`인데 해시가 다름 | STOP(`테스트 파일이 바뀜`) |
 | `FAIL` 또는 JSON 모양 틀림 | 시도 횟수가 3보다 작으면 새 서브에이전트로 다시. 3번째면 STOP(`3번 실패`) |
 | `STOP` 또는 `needsTestChange: true` | 바로 STOP(`테스트를 고쳐야 통과`처럼 reason을 쓴다) |
 
-### 4. 완료 조건 검증 (`ac-verifier`)
+### 4. 화면 연결과 Play 확인 (4a + 4b, 최대 3회)
 
-`subagent_type: "ac-verifier"`로 띄운다. Green을 한 서브에이전트를 다시 쓰지 않는다.
+4a(연결)와 4b(Play 확인)를 한 회로 센다. 4b가 `FAIL`이면 4b JSON을 넘겨 새 서브에이전트로 4a부터 다시 한다. 3회째도 `FAIL`이면 STOP(`Play 확인 3번 실패`).
 
-**요청에 적을 것**: `{기능} 이슈 N`, "에이전트 정의의 검증 방법대로 판단하되 출력은 마크다운 대신 아래 JSON으로만 쓴다", JSON 모양, 꼬리말.
+#### 4a. 화면 연결
 
-- 이번 루프는 화면을 연결하지 않으므로 「Play로 확인」 조건은 ❌여도 STOP하지 않는다. 사람이 Play에서 무엇을 하고 무엇을 보면 되는지만 `playChecks`에 적는다.
+**요청에 적을 것**: 기능, N, 몇 번째 회인지, 앞 회의 4a·4b JSON(2회째부터), 3단계 JSON의 `existingTests.passed`, 테스트 파일 경로, 아래 지시, JSON 모양, 꼬리말.
+
+- 읽을 것: `issues.md`의 이슈 N 절(설명과 「Play로 확인」), `issue-{N}.md`의 시그니처("테스트: Play로 확인"인 타입), `spec-fixed.md`, `CLAUDE.md`, 다루는 폴더의 `.claude/rules/*.md`.
+- Green이 만들지 않은 화면 쪽(저장소 구현, 매니저, UI, 씬·프리팹 연결)을 **시그니처대로** 만든다. 시그니처에 없는 public 멤버를 더하지 않는다.
+- 씬·프리팹·`.asset`은 Unity Editor 안에서 고친다(unity-editor-mcp 도구를 ToolSearch로 불러와 `SerializedObject`·`PrefabUtility`로). `.unity`·`.prefab` YAML을 손으로 고치지 않는다. 제공 프리팹의 자식을 그대로 연결하고, 코드로 UI를 새로 만들지 않는다. 새 오브젝트가 필요하면 Hierarchy의 맞는 묶음 아래에 둔다. 프리팹 값을 덮는 씬 인스턴스 오버라이드가 없는지 본다.
+- 테스트 파일과 EditMode 테스트가 확인하는 도메인 코드의 동작은 고치지 않는다. 고쳐야만 된다고 보이면 고치지 말고 `STOP`(reason: `EditMode로 확인할 동작을 바꿔야 함: …`). 사람이 2단계로 돌아가 실패하는 테스트부터 더한다.
+- spec에 없는 것을 정했으면(저장 키 이름, 기본 문구 등) 모두 `decisions`에 적는다. 화면 동작이나 규칙을 바꾸는 결정이면 정하지 말고 `STOP`.
+- 앞 회의 4b가 `FAIL`이면 `fail`인 조건의 `evidence`를 보고 원인만 고친다.
+- 끝나면 다시 컴파일해 Console에 오류가 없는지 보고, EditMode 테스트를 모두 돌린다. 통과 수가 받은 `existingTests.passed`보다 적으면 `STOP`.
+
+**JSON**
+
+```json
+{
+  "step": "connect",
+  "issue": 2,
+  "round": 1,
+  "status": "OK",
+  "reason": "",
+  "consoleErrors": 0,
+  "testsPassed": 72,
+  "testsFailed": 0,
+  "decisions": ["PlayerPrefs 키 끝 이름: ClaimedCount, LastClaimedDate (spec-fixed.md에 없음)"],
+  "files": ["Assets/01_Script/Outgame/Attendance/3.Manager/AttendanceManager.cs", "Assets/02_Prefab/UI/UI_AttendancePopup.prefab"]
+}
+```
+
+- `status`: `"OK"` | `"STOP"`.
+
+**이 세션의 STOP 판단**: `status`가 STOP, `consoleErrors > 0`, `testsFailed > 0`, 테스트 파일 해시가 Red 때와 다름 중 하나라도 맞으면 STOP. 아니면 `[이슈 N][연결] OK` → 4b.
+
+#### 4b. Play 확인
+
+4a를 한 서브에이전트를 다시 쓰지 않는다.
+
+**요청에 적을 것**: 기능, N, 몇 번째 회인지, 아래 지시, JSON 모양, 꼬리말. 4a의 JSON과 바꾼 파일 목록은 넘기지 않는다(만든 쪽 설명에 기대지 않고 조건 문장만 보고 확인한다).
+
+- 확인할 조건은 `issues.md` 이슈 N 절의 「Play로 확인」 줄 전부다. 문장 순서대로 하나씩 확인한다.
+- unity-editor-mcp 도구(ToolSearch로 불러온다)로 Unity Editor의 **Play 모드**에서 확인한다. 코드를 읽어 "될 것이다"로 판단하지 않는다. 실제로 Play를 돌려 본 값만 근거로 쓴다.
+- 조건마다:
+  1. **Given 만들기**: 플레이어가 하는 길(LoginScene에서 회원가입·로그인 등)로 만든다. 조건에 "PlayerPrefs에 넣은"처럼 적혀 있으면 Play 전에 그 값을 넣는다. 테스트용 계정은 `autoplay-{N}-<번호>@test.local` 꼴로 새로 만든다.
+  2. **When 하기**: 버튼은 포인터 입력 흉내로 누른다. 포인터 흉내가 안 되면 `Button.onClick.Invoke()`로 누르고 `evidence`에 그렇게 했다고 적는다.
+  3. **Then 보기**: Play 중에 `eval`로 실제 값을 읽는다(`activeInHierarchy`, `Button.interactable`, TMP 글자, PlayerPrefs 값, 씬 이름 등). 조건의 Then이 둘 이상이면 모두 본다. 그 조건을 하는 동안 Console에 새로 생긴 오류·예외 수도 센다.
+  4. **결과**: 모두 맞으면 `pass`, 하나라도 다르면 `fail`. `evidence`에 본 값을 그대로 적는다(예: `Slot4/Highlight activeInHierarchy=true, Slot4/ReadyBg=true, ClaimButton.interactable=true`).
+- `cannotCheck`는 Editor에서 할 수 없는 조건에만 쓴다: 기기 시계 바꾸기, 앱 백그라운드·복귀, 실제 기기에서만 나는 동작. 그때 `howToSee`에 사람이 할 일을 적는다. 기기 시계를 바꾸지 않는다. 어려워 보인다는 이유로 `cannotCheck`를 쓰지 않는다.
+- **흔적을 남기지 않는다.**
+  - 시작 전에 Editor에 열린 씬과 저장하지 않은 변경이 있는지 본다. 저장하지 않은 변경이 있으면 `STOP`.
+  - 건드릴 PlayerPrefs 키는 시작 전 값(또는 없음)을 적어 두었다가 끝나면 되돌린다. 테스트용 계정을 만들며 생긴 저장 데이터(계정 목록, `{이메일}_` 키 등)는 지운다. 사람이 쓰던 계정의 기록은 건드리지 않는다.
+  - 끝난 뒤 `git status --porcelain`이 시작 전과 같은지 본다(issue-{N}.md의 체크 표시는 빼고). 다르면 `restored: false`.
+  - Play를 시작하려고 다른 씬을 열었으면 끝나고 처음 열려 있던 씬으로 돌아간다.
+  - 끝나면 Play 모드를 멈춘다. 코드·씬·프리팹·`.asset`은 고치지 않고 저장하지 않는다.
+  - 되돌리지 못한 것이 있으면 `restored: false`로 적고 `reason`에 무엇인지 쓴다.
+- `pass`인 조건은 issue-{N}.md의 「Play로 확인」 절에서 그 줄을 `- [ ]` → `- [x]`로 바꾼다. 다른 글자는 고치지 않는다.
+- Play 모드에 들어갈 수 없거나 Editor에 연결할 수 없으면 `STOP`. 결과를 지어내지 않는다.
+
+**JSON**
+
+```json
+{
+  "step": "play",
+  "issue": 2,
+  "round": 1,
+  "status": "OK",
+  "reason": "",
+  "counts": { "pass": 5, "fail": 0, "cannotCheck": 1 },
+  "checks": [
+    { "condition": "Given 출석 기록이 없는 새 계정 / When 출석 창을 열면 / Then Slot1의 Highlight, ReadyBg가 켜지고 ClaimButton을 누를 수 있게 보인다.", "result": "pass", "evidence": "autoplay-2-1@test.local로 가입·로그인 후 AttendanceButton 포인터 클릭. Slot1/Highlight=true, Slot1/Highlight/ReadyBg=true, ClaimButton.interactable=true, 새 오류 0", "howToSee": "" },
+    { "condition": "Given 앱이 켜진 채 자정이 지남 / When 앱으로 돌아오면 / Then 빨간 점이 다시 켜진다", "result": "cannotCheck", "evidence": "기기 시계를 바꿔야 함", "howToSee": "기기 날짜를 다음 날로 바꾼 뒤 앱으로 돌아와 HUD의 AttendanceButton/RedDot이 켜졌는지 본다" }
+  ],
+  "consoleErrors": 0,
+  "restored": true,
+  "files": ["docs/features/attendance/issue-2.md"]
+}
+```
+
+- `status`: `"OK"`(`fail` 0개, `consoleErrors` 0, `restored: true`) | `"FAIL"`(`fail`이 있거나 새 오류가 남) | `"STOP"`(Play를 돌릴 수 없음, 시작 전 상태가 깨끗하지 않음, 되돌리지 못함).
+- `counts`의 합은 「Play로 확인」 줄 수와 같다.
+
+**이 세션의 판단**
+
+| 결과 | 할 일 |
+| --- | --- |
+| `OK`, `counts.fail == 0`, `restored: true`, `counts` 합이 1단계 `playConditions` 수와 같음 | `[이슈 N][Play] OK` → 5단계 |
+| `FAIL` | 회 수가 3보다 작으면 `[이슈 N][Play] FAIL(k/3)` → 4a부터 다시. 3회째면 STOP(`Play 확인 3번 실패`) |
+| `STOP`, `restored: false`, 모양 틀림 두 번 | 바로 STOP |
+| `counts` 합이 `playConditions` 수와 다름 | STOP(`확인한 조건 수가 다름`) |
+
+### 5. 완료 조건 검증 (`ac-verifier`)
+
+`subagent_type: "ac-verifier"`로 띄운다. Green이나 4단계를 한 서브에이전트를 다시 쓰지 않는다.
+
+**요청에 적을 것**: `{기능} 이슈 N`, "에이전트 정의의 검증 방법대로 판단하되 출력은 마크다운 대신 아래 JSON으로만 쓴다", JSON 모양, 꼬리말. 4b의 결과는 넘기지 않는다(따로 판단하게 한다).
+
+- 「Play로 확인」 조건도 EditMode와 같은 기준으로 판단한다. 화면은 이미 연결되어 있으므로 ⚠️·❌이면 STOP이다.
 
 **JSON**
 
@@ -207,22 +304,19 @@ disable-model-invocation: true
   "status": "OK",
   "reason": "",
   "editMode": { "met": 3, "partial": 0, "unmet": 0 },
-  "play": { "met": 0, "partial": 0, "unmet": 2 },
+  "play": { "met": 2, "partial": 0, "unmet": 0 },
   "gaps": [],
-  "addScenarios": [],
-  "playChecks": [
-    { "condition": "Given 오늘 받을 칸이 3일차 / When 출석 창을 열면 / Then Slot3만 오늘 표시가 켜진다", "howToSee": "HUD의 AttendanceButton을 눌러 Slot3의 오늘 표시만 켜졌는지 본다" }
-  ]
+  "addScenarios": []
 }
 ```
 
-- `status`: EditMode 조건이 모두 ✅이면 `"OK"`, 하나라도 ⚠️·❌이면 `"STOP"`.
-- `gaps`: EditMode ⚠️·❌마다 `"완료 조건 :: 빠진 것 :: 근거 파일:줄"`.
+- `status`: EditMode와 Play 조건이 모두 ✅이면 `"OK"`, 하나라도 ⚠️·❌이면 `"STOP"`.
+- `gaps`: ⚠️·❌마다 `"완료 조건 :: 빠진 것 :: 근거 파일:줄"`.
 - `addScenarios`: 에이전트 정의의 "더할 테스트 시나리오" 형식 그대로.
 
-**이 세션의 STOP 판단**: `status`가 STOP이거나 `editMode.partial + editMode.unmet > 0`. 이때 issue-{N}.md의 STOP 절에 `gaps`와 `addScenarios`를 함께 적는다(사람이 2단계로 돌아갈 때 쓴다). 스스로 2단계로 돌아가지 않는다.
+**이 세션의 STOP 판단**: `status`가 STOP이거나 `editMode.partial + editMode.unmet + play.partial + play.unmet > 0`. 이때 issue-{N}.md의 STOP 절에 `gaps`와 `addScenarios`를 함께 적는다(사람이 2단계나 4단계로 돌아갈 때 쓴다). 스스로 앞 단계로 돌아가지 않는다.
 
-### 5. Refactor
+### 6. Refactor
 
 **요청에 적을 것**: 기능, N, 아래 지시, JSON 모양, 꼬리말.
 
@@ -253,9 +347,11 @@ disable-model-invocation: true
 
 **이 세션의 STOP 판단**: `status`가 STOP, `afterPassed != baselinePassed`, 테스트 파일 해시가 Red 때와 다름 중 하나라도 맞으면 STOP.
 
-### 6. 이슈 결과 절 만들기 (이 세션)
+**Play 다시 확인**: `playRecheck`가 비어 있지 않으면 4b를 새 서브에이전트로 **한 번** 더 한다(요청에 "Refactor 뒤 다시 확인"이라고 적는다. 확인할 조건은 4b와 같이 「Play로 확인」 줄 전부다). `OK`가 아니면 고치러 돌아가지 않고 STOP(`Refactor 뒤 Play 확인 실패`). 진행 줄은 `[이슈 N][Play 재확인] OK`.
 
-5단계가 끝나면 "자율 루프 결과" 절을 만들어 7단계(커밋)에 넘긴다(커밋에 함께 들어간다). 모양:
+### 7. 이슈 결과 절 만들기 (이 세션)
+
+6단계가 끝나면 "자율 루프 결과" 절을 만들어 8단계(커밋)에 넘긴다(커밋에 함께 들어간다). 모양:
 
 ```markdown
 ## 자율 루프 결과
@@ -265,23 +361,32 @@ disable-model-invocation: true
 | 시나리오 | OK | 정상 3 · 경계 3 · 예외 2, 이미 동작 1 |
 | Red | OK | 새 테스트 8개: 구현 없음 6 · 아직 안 함 1 · 이미 동작 1 |
 | Green | OK (1번째) | 실패 7개 → 0개, 기존 테스트 50개 통과 |
-| 완료 조건 검증 | OK | EditMode ✅ 3 / ⚠️ 0 / ❌ 0 |
-| Refactor | OK | 3개 중 2개 적용, 50개 통과(기준선과 같음) |
+| 화면 연결 | OK (1회째) | 컴파일 오류 0, 테스트 58개 통과 |
+| Play 확인 | OK (1회째) | 통과 2 · 실패 0 · 사람 확인 1 |
+| 완료 조건 검증 | OK | EditMode ✅ 3 / ⚠️ 0 / ❌ 0, Play ✅ 3 / ⚠️ 0 / ❌ 0 |
+| Refactor | OK | 3개 중 2개 적용, 58개 통과(기준선과 같음), Play 재확인 OK |
 | 커밋 | (커밋 뒤 해시는 최종 보고에) | |
 
-### Play로 확인할 것
+### 화면 연결에서 정한 것
 
-화면 연결(사이클 4단계)은 하지 않았다. 연결한 뒤 사람이 Play에서 본다.
+- PlayerPrefs 키 끝 이름: ClaimedCount, LastClaimedDate (spec-fixed.md에 없음)
 
-- [ ] Given 오늘 받을 칸이 3일차 / When 출석 창을 열면 / Then Slot3만 오늘 표시가 켜진다
-  - 볼 것: HUD의 AttendanceButton을 눌러 Slot3의 오늘 표시만 켜졌는지 본다
+### Play 확인 결과
+
+- [x] Given 출석 기록이 없는 새 계정 / When 출석 창을 열면 / Then Slot1의 Highlight, ReadyBg가 켜지고 ClaimButton을 누를 수 있게 보인다.
+  - 본 값: Slot1/Highlight=true, Slot1/Highlight/ReadyBg=true, ClaimButton.interactable=true, 새 오류 0
+- [ ] (사람 확인) Given 앱이 켜진 채 자정이 지남 / When 앱으로 돌아오면 / Then 빨간 점이 다시 켜진다
+  - Editor에서 못 한 이유: 기기 시계를 바꿔야 함
+  - 볼 것: 기기 날짜를 다음 날로 바꾼 뒤 앱으로 돌아와 HUD의 AttendanceButton/RedDot이 켜졌는지 본다
 ```
 
-Play 목록은 4단계 `playChecks`에서, 없으면 1단계 `playConditions`에서 가져온다. 5단계 `playRecheck`가 있으면 함께 적는다.
+- Play 결과는 마지막 4b(Refactor 뒤 다시 확인했으면 그것)의 `checks`에서 가져온다. `pass`는 `[x]`와 "본 값", `cannotCheck`는 `[ ] (사람 확인)`과 이유·볼 것으로 적는다.
+- "화면 연결에서 정한 것"은 4a의 `decisions`를 모두 모은다. 없으면 "없음"이라고 적는다.
+- 4단계를 건너뛰었으면 그 줄에 `SKIP`과 이유를 적는다.
 
-### 7. 커밋
+### 8. 커밋
 
-**요청에 적을 것**: 기능, N, 이슈 제목, 0단계의 시작 전 목록, 1~5단계 JSON의 `files`·`issueFile`·`testFiles`를 합친 목록, 6단계의 "자율 루프 결과" 절 글, 아래 지시, JSON 모양, 꼬리말. 이 요청에는 "커밋 단계"라고 적는다.
+**요청에 적을 것**: 기능, N, 이슈 제목, 0단계의 시작 전 목록, 1~6단계 JSON의 `files`·`issueFile`·`testFiles`를 합친 목록, 7단계의 "자율 루프 결과" 절 글, 아래 지시, JSON 모양, 꼬리말. 이 요청에는 "커밋 단계"라고 적는다.
 
 1. issue-{N}.md 끝에 받은 "자율 루프 결과" 절을 그대로 붙인다.
 2. `git status --porcelain`으로 바뀐 파일을 본다. 시작 전 목록에 있던 것은 뺀다.
@@ -325,7 +430,7 @@ Play 목록은 4단계 `playChecks`에서, 없으면 1단계 `playConditions`에
    - 다시 할 때: 원인을 고친 뒤 해당 단계 Skill을 사람이 직접 부른다
    ```
 
-   검증 STOP이면 `gaps`와 `addScenarios`를 "자세히"에 적는다.
+   검증 STOP이면 `gaps`와 `addScenarios`를 "자세히"에 적는다. Play 확인 STOP·3번 실패면 마지막 4b의 `fail`·`cannotCheck`가 아닌 조건마다 `조건 :: evidence`를, `restored: false`면 되돌리지 못한 것을 "자세히"에 적는다.
 3. 커밋하지 않는다. 바뀐 파일을 되돌리지 않는다(사람이 보고 정한다).
 4. 범위를 돌리던 중이면 뒤 이슈를 돌리지 않는다.
 5. 사람에게 묻지 않고 최종 보고로 끝낸다.
@@ -339,10 +444,13 @@ Play 목록은 4단계 `playChecks`에서, 없으면 1단계 `playConditions`에
 
 | 단계 | 결과 | 요약 |
 | --- | --- | --- |
-| ... 6단계 표와 같음, 커밋 줄에 해시 ... |
+| ... 7단계 표와 같음, 커밋 줄에 해시 ... |
 
-### Play로 확인할 것
-- [ ] ...
+### 화면 연결에서 정한 것
+- ...
+
+### 사람이 Play에서 볼 것
+- [ ] ... (`cannotCheck`만. 없으면 "없음. Play 확인 조건을 모두 Editor에서 확인했다")
 ```
 
 STOP한 이슈는 제목 줄을 `— STOP (Red)`로 쓰고 STOP 절의 이유를 붙인다. 범위 중 돌리지 않은 이슈는 `이슈 4, 5: 앞 이슈 STOP으로 돌리지 않음`으로 적는다. 맨 끝에 "푸시는 하지 않았다"고 적는다.
@@ -350,8 +458,9 @@ STOP한 이슈는 제목 줄을 `— STOP (Red)`로 쓰고 STOP 절의 이유를
 ## 하지 않는 것
 
 - 사람에게 묻기, 승인 기다리기
-- 이 세션에서 `.cs` 본문 읽기, 코드 고치기
-- 화면 연결: 매니저·UI·씬·프리팹·`.asset` 만들기나 고치기
+- 이 세션에서 `.cs` 본문 읽기, 코드·씬·프리팹 고치기(화면 연결은 4a 서브에이전트만 한다)
+- 코드를 읽기만 하고 Play 조건을 `pass`로 적기, 어려워 보인다고 `cannotCheck`로 넘기기
+- 기기 시계 바꾸기, Play 확인 뒤 PlayerPrefs·열린 씬을 처음과 다르게 남기기
 - STOP 뒤 스스로 앞 단계로 돌아가기, 정한 횟수보다 더 다시 하기
 - 서브에이전트 JSON 값을 고쳐 판단하기
 - `git add -A`, `--no-verify`, 푸시, 새 브랜치
