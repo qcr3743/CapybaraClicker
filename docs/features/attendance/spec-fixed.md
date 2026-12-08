@@ -55,8 +55,10 @@
 | 상태 | 켜는 자식 |
 | --- | --- |
 | 받음 | `Check`, `CheckIcon`, `DoneCover` |
-| 오늘 받을 칸 | `Highlight`, `ReadyBg` (7일차는 `ReadyGlow`도) |
+| 오늘 받을 칸 | `Highlight`, `ReadyBg` (7일차는 `ReadyBg`가 없고 `Highlight`, `ReadyGlow`) |
 | 아직 아님 | 위 자식 모두 끔 |
+
+- 칸은 `Slot1`~`Slot7`이다. `Slot1`~`Slot6`은 `Window/Days` 아래에, `Slot7`은 `Window` 바로 아래에 있다. 그래서 `Days`의 자식을 돌며 모으지 않고, 출석 창 스크립트의 인스펙터에서 7칸을 하나씩 연결한다.
 
 - `Confetti`, `Sparkle`, `Fx*` 같은 연출 자식은 이번 작업에서 건드리지 않는다.
 
@@ -81,7 +83,7 @@
 
 | 계층 | 위치 | 내용 |
 | --- | --- | --- |
-| Domain | `Assets/01_Script/Outgame/Attendance/4.Domain` | `Attendance` 엔티티와 읽기 전용 인터페이스, `AttendanceReward`, `AttendanceRewardTableSO`, `IAttendanceRepository` |
+| Domain | `Assets/01_Script/Outgame/Attendance/4.Domain` | `Attendance` 엔티티와 읽기 전용 인터페이스, 칸 상태 enum `AttendanceSlotState`, `AttendanceReward`, `AttendanceRewardTableSO`, `IAttendanceRepository` |
 | Repository | `Assets/01_Script/Outgame/Attendance/5.Repository` | `PlayerPrefsAttendanceRepository` |
 | Manager | `Assets/01_Script/Outgame/Attendance/3.Manager` | `AttendanceManager` (`--- Manager ---` 아래), `OnAttendanceChanged` 이벤트 |
 | UseCase | `Assets/01_Script/Outgame/Attendance/2.UseCase` | `ClaimAttendanceUseCase` |
