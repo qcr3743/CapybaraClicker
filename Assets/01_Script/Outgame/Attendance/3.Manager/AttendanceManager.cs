@@ -17,6 +17,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석 기록 엔티티. 이 매니저만 들고 있다.
     private Attendance _attendance;
 
+    // 마지막으로 확인한 오늘 날짜. Awake에서 정하고 저장하지 않는다.
+    private DateTime _lastCheckedDate;
+
     // 출석 기록이 바뀌면 알린다. 누가 듣는지는 모른다.
     public event Action OnAttendanceChanged;
 
@@ -72,6 +75,21 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 받은 칸 수가 손상돼 범위 밖이면 0~DayCount로 맞춰 기록을 만든다.
         int claimedCount = Mathf.Clamp(savedCount, 0, AttendanceRewardTableSO.DayCount);
         _attendance = new Attendance(claimedCount, lastClaimedDate);
+
+        // 지금 오늘 날짜를 마지막으로 확인한 날짜로 둔다.
+        _lastCheckedDate = GetToday();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        // 앱을 내릴 때는 아무것도 하지 않는다.
+        if (pauseStatus)
+        {
+            return;
+        }
+
+        // 앱에 복귀하면 날짜가 바뀌었는지 다시 확인한다.
+        CheckDateChanged();
     }
 
     public IReadOnlyAttendance Get()
@@ -95,6 +113,22 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 출석 기록이 바뀌었음을 구독자에게 알린다.
         OnAttendanceChanged?.Invoke();
         return true;
+    }
+
+    public void CheckDateChanged()
+    {
+        // 오늘 날짜가 마지막으로 확인한 날짜와 같으면 아무것도 하지 않는다.
+        DateTime today = GetToday();
+        if (today == _lastCheckedDate)
+        {
+            return;
+        }
+
+        // 바뀐 날짜를 기억한다. 시계를 뒤로 돌린 경우도 바뀐 것으로 본다.
+        _lastCheckedDate = today;
+
+        // 날짜가 바뀌었음을 구독자에게 알린다.
+        OnAttendanceChanged?.Invoke();
     }
 
     public DateTime GetToday()

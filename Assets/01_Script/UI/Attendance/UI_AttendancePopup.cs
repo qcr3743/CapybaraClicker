@@ -53,6 +53,9 @@ public class UI_AttendancePopup : MonoBehaviour
 
     public void Open()
     {
+        // 그리기 전에 날짜가 바뀌었는지 매니저에 확인을 요청한다.
+        AttendanceManager.Instance.CheckDateChanged();
+
         // 지금 출석 기록으로 그린다.
         Refresh();
 

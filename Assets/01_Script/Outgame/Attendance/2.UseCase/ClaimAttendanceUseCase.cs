@@ -14,6 +14,9 @@ public class ClaimAttendanceUseCase
     // 다시 확인 → 오늘 칸의 보상을 고름 → 출석 기록 저장 → 재화 지급. 지급했으면 true
     public bool Execute()
     {
+        // 수령 전에 날짜가 바뀌었는지 다시 확인한다.
+        AttendanceManager.Instance.CheckDateChanged();
+
         // 실행할 수 있는지 다시 확인한다. 빠르게 두 번 누른 두 번째는 여기서 막힌다.
         if (!CanExecute())
         {
