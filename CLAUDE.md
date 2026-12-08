@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 게임
 
-세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다. Unity `6000.3.22f1`과 URP 2D Renderer(`Assets/Settings/Renderer2D.asset`)를 기준으로 하며, 씬은 `Assets/00_Scene/GameScene.unity` 하나다(빌드 설정에도 이 씬만 있다).
+세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다. Unity `6000.3.22f1`과 URP 2D Renderer(`Assets/Settings/Renderer2D.asset`)를 기준으로 하며, 씬은 로그인·회원가입 화면인 `Assets/00_Scene/LoginScene.unity`와 게임 화면인 `Assets/00_Scene/GameScene.unity` 두 개다. 빌드 설정에도 이 두 씬이 LoginScene, GameScene 순서로 들어 있다.
 
 - 1080×2400은 UI 프리팹 CanvasScaler의 기준 해상도다 (`HUD`, `UI_Login`: Scale With Screen Size, Match 0.5).
 

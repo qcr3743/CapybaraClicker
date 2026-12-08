@@ -10,7 +10,7 @@ paths:
 
 ## 폴더
 
-- 기능(도메인)마다 폴더를 나누고, 그 안을 계층 폴더로 나눈다: `Outgame/<도메인>/{UseCase, Manager, Domain, Repository}/`. 예: `Outgame/Upgrade/Manager/`.
+- 기능(도메인)마다 폴더를 나누고, 그 안을 계층 폴더로 나눈다: `Outgame/<도메인>/{2.UseCase, 3.Manager, 4.Domain, 5.Repository}/`. 앞의 번호는 아래 다섯 계층의 번호다(1.Presentation은 `UI/`에 따로 둔다). 예: `Outgame/Upgrade/3.Manager/`.
 - 화면 코드는 `UI/<도메인>/`에 둔다. 예: `UI/Currency/`. 쓰지 않는 계층은 폴더를 만들지 않는다.
 - 여러 도메인이 함께 쓰는 코드(싱글톤 베이스, 숫자 표기)는 `Core/`에 둔다.
 
@@ -45,5 +45,5 @@ paths:
 
 | 매니저 | 하는 일 | 씬 위치 | 스크립트 |
 | --- | --- | --- | --- |
-| `CurrencyManager` | 골드·젬 잔액을 갖고 저장하며, 바뀌면 `OnCurrencyChanged`로 알린다. `Capybara.Hit`이 `Add`로 골드를 더한다 | `--- Manager ---/CurrencyManager` | `Outgame/Currency/Manager/CurrencyManager.cs` |
-| `UpgradeManager` | 업그레이드 레벨을 갖고, `ClickPower`·`AutoPower`를 읽을 때마다 레벨로 계산한다. `Clicker`·`AutoClicker`가 읽는다 | `--- Manager ---/UpgradeManager` | `Outgame/Upgrade/Manager/UpgradeManager.cs` |
+| `CurrencyManager` | 골드·젬 잔액을 갖고 저장하며, 바뀌면 `OnCurrencyChanged`로 알린다. `Capybara.Hit`이 `Add`로 골드를 더한다 | `--- Manager ---/CurrencyManager` | `Outgame/Currency/3.Manager/CurrencyManager.cs` |
+| `UpgradeManager` | 업그레이드 레벨을 갖고, `ClickPower`·`AutoPower`를 읽을 때마다 레벨로 계산한다. `Clicker`·`AutoClicker`가 읽는다 | `--- Manager ---/UpgradeManager` | `Outgame/Upgrade/3.Manager/UpgradeManager.cs` |
