@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,10 +30,13 @@ public class UI_AttendancePopup : MonoBehaviour
             return;
         }
 
+        // 매니저에서 7일치 보상을 받는다.
+        IReadOnlyList<AttendanceReward> rewards = AttendanceManager.Instance.Rewards;
+
         // 1일차부터 차례대로 칸에 보상을 그린다.
         for (int i = 0; i < _slots.Length; i++)
         {
-            _slots[i].SetReward(AttendanceManager.Instance.Rewards[i]);
+            _slots[i].SetReward(rewards[i]);
         }
 
         // 창을 켠다.
