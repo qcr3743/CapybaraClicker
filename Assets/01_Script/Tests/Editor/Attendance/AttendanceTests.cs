@@ -1,0 +1,414 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+
+// 출석 기록이 받을 수 있는지·오늘 받을 칸·칸 상태를 출석 규칙대로 계산하는지 확인하는 테스트.
+public class AttendanceTests
+{
+    // 테스트에서 고정한 오늘 날짜. 어제·내일·5일 전은 이 날짜에서 센다.
+    private static readonly DateTime Today = new DateTime(2026, 3, 15);
+
+    private static readonly DateTime Yesterday = Today.AddDays(-1);
+
+    private static readonly DateTime Tomorrow = Today.AddDays(1);
+
+    private static readonly DateTime FiveDaysAgo = Today.AddDays(-5);
+
+    // ---------- Attendance 생성자 ----------
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일_어제를_넣으면_ClaimedCount는_3이다()
+    {
+        // 준비와 실행: 받은 칸 수 3, 마지막 수령일 어제로 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 확인: 받은 칸 수가 3이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일_어제를_넣으면_LastClaimedDate는_어제다()
+    {
+        // 준비와 실행: 받은 칸 수 3, 마지막 수령일 어제로 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 확인: 마지막 수령일이 어제여야 한다.
+        Assert.That(attendance.LastClaimedDate, Is.EqualTo(Yesterday));
+    }
+
+    [Test]
+    public void 마지막_수령일에_null을_넣으면_LastClaimedDate는_null이다()
+    {
+        // 준비와 실행: 마지막 수령일 null로 기록을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 확인: 마지막 수령일이 null이어야 한다.
+        Assert.That(attendance.LastClaimedDate, Is.Null);
+    }
+
+    [Test]
+    public void 받은_칸_수_0이면_예외를_던지지_않는다()
+    {
+        // 준비와 실행: 받은 칸 수 0으로 기록을 만든다.
+        TestDelegate create = () => new Attendance(0, null);
+
+        // 확인: 예외가 나지 않아야 한다.
+        Assert.DoesNotThrow(create);
+    }
+
+    [Test]
+    public void 받은_칸_수_7이면_예외를_던지지_않는다()
+    {
+        // 준비와 실행: 받은 칸 수 7로 기록을 만든다.
+        TestDelegate create = () => new Attendance(7, Yesterday);
+
+        // 확인: 예외가 나지 않아야 한다.
+        Assert.DoesNotThrow(create);
+    }
+
+    [Test]
+    public void 받은_칸_수_마이너스_1이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비와 실행: 받은 칸 수 -1로 기록을 만든다.
+        TestDelegate create = () => new Attendance(-1, null);
+
+        // 확인: 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(create);
+    }
+
+    [Test]
+    public void 받은_칸_수_8이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비와 실행: 받은 칸 수 8로 기록을 만든다.
+        TestDelegate create = () => new Attendance(8, Yesterday);
+
+        // 확인: 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(create);
+    }
+
+    // ---------- Attendance.CanClaim ----------
+
+    [Test]
+    public void 받은_적_없는_기록_0_null이면_true를_돌려준다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_어제면_true를_돌려준다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_오늘이면_false를_돌려준다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 오늘인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_5일_전이면_true를_돌려준다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 5일 전인 기록을 만든다.
+        Attendance attendance = new Attendance(3, FiveDaysAgo);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_내일이면_false를_돌려준다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 내일인 기록을 만든다(시계를 뒤로 돌림).
+        Attendance attendance = new Attendance(3, Tomorrow);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 마지막_수령일이_내일인_기록에_물은_뒤에도_ClaimedCount는_3_그대로다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 내일인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Tomorrow);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        attendance.CanClaim(Today);
+
+        // 확인: 받은 칸 수가 3 그대로여야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 마지막_수령일이_내일인_기록에_물은_뒤에도_LastClaimedDate는_내일_그대로다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 내일인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Tomorrow);
+
+        // 실행: 오늘 받을 수 있는지 묻는다.
+        attendance.CanClaim(Today);
+
+        // 확인: 마지막 수령일이 내일 그대로여야 한다.
+        Assert.That(attendance.LastClaimedDate, Is.EqualTo(Tomorrow));
+    }
+
+    [Test]
+    public void 마지막_수령일이_오늘_00시00분이고_오늘이_같은_날_23시59분이면_false를_돌려준다()
+    {
+        // 준비: 마지막 수령일이 오늘 00:00인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+        DateTime sameDayLate = Today.AddHours(23).AddMinutes(59);
+
+        // 실행: 같은 날 23:59에 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(sameDayLate);
+
+        // 확인: 같은 날이므로 받을 수 없어야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 마지막_수령일이_어제_23시59분이고_오늘이_00시00분이면_true를_돌려준다()
+    {
+        // 준비: 마지막 수령일이 어제 23:59인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Today.AddMinutes(-1));
+
+        // 실행: 오늘 00:00에 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 날짜가 바뀌었으므로 받을 수 있어야 한다.
+        Assert.That(canClaim, Is.True);
+    }
+
+    // ---------- Attendance.GetTodayDay ----------
+
+    [Test]
+    public void 받은_적_없는_기록_0_null이면_1을_돌려준다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 실행: 오늘 받을 칸을 묻는다.
+        int todayDay = attendance.GetTodayDay(Today);
+
+        // 확인: 1일차여야 한다.
+        Assert.That(todayDay, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_어제면_4를_돌려준다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 실행: 오늘 받을 칸을 묻는다.
+        int todayDay = attendance.GetTodayDay(Today);
+
+        // 확인: 4일차여야 한다.
+        Assert.That(todayDay, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_5일_전이면_4를_돌려준다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 5일 전인 기록을 만든다.
+        Attendance attendance = new Attendance(3, FiveDaysAgo);
+
+        // 실행: 오늘 받을 칸을 묻는다.
+        int todayDay = attendance.GetTodayDay(Today);
+
+        // 확인: 빠진 날이 있어도 다음 칸인 4일차여야 한다.
+        Assert.That(todayDay, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 받은_칸_수_6_마지막_수령일이_어제면_7을_돌려준다()
+    {
+        // 준비: 받은 칸 수 6, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(6, Yesterday);
+
+        // 실행: 오늘 받을 칸을 묻는다.
+        int todayDay = attendance.GetTodayDay(Today);
+
+        // 확인: 7일차여야 한다.
+        Assert.That(todayDay, Is.EqualTo(7));
+    }
+
+    // ---------- Attendance.GetSlotState ----------
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_어제면_1에서_3일차는_Claimed다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 실행: 1~3일차 상태를 묻는다.
+        List<AttendanceSlotState> states = GetSlotStates(attendance, 1, 3);
+
+        // 확인: 모두 받음이어야 한다.
+        Assert.That(states, Is.All.EqualTo(AttendanceSlotState.Claimed));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_어제면_4일차는_Ready다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 실행: 4일차 상태를 묻는다.
+        AttendanceSlotState state = attendance.GetSlotState(4, Today);
+
+        // 확인: 오늘 받을 칸이어야 한다.
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.Ready));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_어제면_5에서_7일차는_NotYet이다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Yesterday);
+
+        // 실행: 5~7일차 상태를 묻는다.
+        List<AttendanceSlotState> states = GetSlotStates(attendance, 5, 7);
+
+        // 확인: 모두 아직 아님이어야 한다.
+        Assert.That(states, Is.All.EqualTo(AttendanceSlotState.NotYet));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_오늘이면_1에서_3일차는_Claimed다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 오늘인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+
+        // 실행: 1~3일차 상태를 묻는다.
+        List<AttendanceSlotState> states = GetSlotStates(attendance, 1, 3);
+
+        // 확인: 모두 받음이어야 한다.
+        Assert.That(states, Is.All.EqualTo(AttendanceSlotState.Claimed));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_오늘이면_4에서_7일차는_NotYet이다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 오늘인 기록을 만든다.
+        Attendance attendance = new Attendance(3, Today);
+
+        // 실행: 4~7일차 상태를 묻는다.
+        List<AttendanceSlotState> states = GetSlotStates(attendance, 4, 7);
+
+        // 확인: 모두 아직 아님이어야 한다.
+        Assert.That(states, Is.All.EqualTo(AttendanceSlotState.NotYet));
+    }
+
+    [Test]
+    public void 받은_적_없는_기록_0_null이면_1일차는_Ready다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 실행: 1일차 상태를 묻는다.
+        AttendanceSlotState state = attendance.GetSlotState(1, Today);
+
+        // 확인: 오늘 받을 칸이어야 한다.
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.Ready));
+    }
+
+    [Test]
+    public void 받은_적_없는_기록_0_null이면_2에서_7일차는_NotYet이다()
+    {
+        // 준비: 받은 적 없는 기록을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 실행: 2~7일차 상태를 묻는다.
+        List<AttendanceSlotState> states = GetSlotStates(attendance, 2, 7);
+
+        // 확인: 모두 아직 아님이어야 한다.
+        Assert.That(states, Is.All.EqualTo(AttendanceSlotState.NotYet));
+    }
+
+    [Test]
+    public void 받은_칸_수_6_마지막_수령일이_어제면_7일차는_Ready다()
+    {
+        // 준비: 받은 칸 수 6, 마지막 수령일 어제인 기록을 만든다.
+        Attendance attendance = new Attendance(6, Yesterday);
+
+        // 실행: 7일차 상태를 묻는다.
+        AttendanceSlotState state = attendance.GetSlotState(7, Today);
+
+        // 확인: 오늘 받을 칸이어야 한다.
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.Ready));
+    }
+
+    [Test]
+    public void 받은_칸_수_3_마지막_수령일이_내일이면_4일차는_NotYet이다()
+    {
+        // 준비: 받은 칸 수 3, 마지막 수령일 내일인 기록을 만든다(시계를 뒤로 돌림).
+        Attendance attendance = new Attendance(3, Tomorrow);
+
+        // 실행: 4일차 상태를 묻는다.
+        AttendanceSlotState state = attendance.GetSlotState(4, Today);
+
+        // 확인: 오늘 받을 수 없으므로 아직 아님이어야 한다.
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.NotYet));
+    }
+
+    [Test]
+    public void day가_0이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비와 실행: 받은 칸 수 3, 마지막 수령일 어제인 기록에 0일차 상태를 묻는다.
+        Attendance attendance = new Attendance(3, Yesterday);
+        TestDelegate getSlotState = () => attendance.GetSlotState(0, Today);
+
+        // 확인: 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(getSlotState);
+    }
+
+    [Test]
+    public void day가_8이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비와 실행: 받은 칸 수 3, 마지막 수령일 어제인 기록에 8일차 상태를 묻는다.
+        Attendance attendance = new Attendance(3, Yesterday);
+        TestDelegate getSlotState = () => attendance.GetSlotState(8, Today);
+
+        // 확인: 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(getSlotState);
+    }
+
+    // firstDay~lastDay일차 칸의 상태를 오늘 기준으로 차례대로 모은다.
+    private static List<AttendanceSlotState> GetSlotStates(Attendance attendance, int firstDay, int lastDay)
+    {
+        var states = new List<AttendanceSlotState>();
+        for (int day = firstDay; day <= lastDay; day++)
+        {
+            states.Add(attendance.GetSlotState(day, Today));
+        }
+        return states;
+    }
+}
