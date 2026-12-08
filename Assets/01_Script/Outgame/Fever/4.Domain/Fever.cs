@@ -1,6 +1,7 @@
 using System;
+using UnityEngine;
 
-// 피버 게이지의 누른 횟수와 남은 시간을 들고, 손 클릭으로 채워 가득 차면 피버를 시작하며 게이지 비율·표시 퍼센트·대미지 배율을 계산하는 엔티티.
+// 피버 게이지의 누른 횟수와 남은 시간을 들고, 손 클릭으로 채워 가득 차면 피버를 시작하고 흐른 시간만큼 줄여 끝내며 게이지 비율·표시 퍼센트·대미지 배율을 계산하는 엔티티.
 public class Fever : IReadOnlyFever
 {
     // 피버 중에 쓰는 기획 값의 대미지 배율
@@ -47,11 +48,11 @@ public class Fever : IReadOnlyFever
     // 남은 시간이 0보다 크면 피버 중
     public bool IsActive => RemainingTime > 0;
 
-    // ClickCount ÷ RequiredClicks (float 나눗셈)
-    public float GaugeRatio => (float)ClickCount / RequiredClicks;
+    // 피버 중이면 RemainingTime ÷ Duration, 아니면 ClickCount ÷ RequiredClicks (float 나눗셈)
+    public float GaugeRatio => IsActive ? RemainingTime / Duration : (float)ClickCount / RequiredClicks;
 
-    // ClickCount * 100 / RequiredClicks (정수 나눗셈, ADR-006)
-    public int DisplayPercent => ClickCount * 100 / RequiredClicks;
+    // 피버 중이면 Mathf.FloorToInt(RemainingTime * 100f / Duration), 아니면 ClickCount * 100 / RequiredClicks (정수 나눗셈, ADR-006)
+    public int DisplayPercent => IsActive ? Mathf.FloorToInt(RemainingTime * 100f / Duration) : ClickCount * 100 / RequiredClicks;
 
     // 피버 중이면 생성자에서 받은 대미지 배율, 아니면 1
     public double DamageMultiplier => IsActive ? _damageMultiplier : 1;
@@ -72,6 +73,35 @@ public class Fever : IReadOnlyFever
         if (ClickCount >= RequiredClicks)
         {
             RemainingTime = Duration;
+        }
+
+        // true를 돌려준다
+        return true;
+    }
+
+    // deltaTime이 음수면 예외. 피버가 아니면 바꾸지 않고 false. 피버 중이면 남은 시간을 줄이고, 0 이하가 되면 남은 시간과 누른 횟수를 0으로 두어 피버를 끝내고 true
+    public bool Tick(float deltaTime)
+    {
+        // 흐른 시간이 음수면 막는다
+        if (deltaTime < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(deltaTime), deltaTime, $"흐른 시간은 음수일 수 없습니다. (deltaTime = {deltaTime})");
+        }
+
+        // 피버가 아니면 바꾸지 않고 false를 돌려준다
+        if (!IsActive)
+        {
+            return false;
+        }
+
+        // 남은 시간에서 흐른 시간을 뺀다
+        RemainingTime -= deltaTime;
+
+        // 0 이하가 되면 남은 시간과 누른 횟수를 0으로 두어 피버를 끝낸다(넘친 시간은 버린다)
+        if (RemainingTime <= 0)
+        {
+            RemainingTime = 0;
+            ClickCount = 0;
         }
 
         // true를 돌려준다

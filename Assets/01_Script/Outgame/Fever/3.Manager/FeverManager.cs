@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 피버 기획 값 연결을 확인해 Fever를 만들어 들고, 손 클릭으로 게이지를 채우거나 피버가 시작되면 알리며 지금 대미지 배율을 내보내는 매니저. 저장하지 않는다.
+// 피버 기획 값 연결을 확인해 Fever를 만들어 들고, 손 클릭과 흐른 시간으로 피버 상태가 바뀌면 알리며 지금 대미지 배율을 내보내는 매니저. 저장하지 않는다.
 public class FeverManager : SingletonBehaviour<FeverManager>
 {
     [SerializeField] private FeverSettingsSO _settings;
@@ -50,6 +50,24 @@ public class FeverManager : SingletonBehaviour<FeverManager>
         }
 
         // 누른 횟수나 피버 상태가 바뀌었음을 구독자에게 알린다.
+        OnFeverChanged?.Invoke();
+    }
+
+    private void Update()
+    {
+        // 흐른 시간만큼 피버를 줄인다.
+        Tick();
+    }
+
+    private void Tick()
+    {
+        // 피버가 아니면 바뀌지 않았으므로 알리지 않는다(ADR-003: 게임 시간으로 잰다).
+        if (!_fever.Tick(Time.deltaTime))
+        {
+            return;
+        }
+
+        // 남은 시간이 줄었거나 피버가 끝났음을 구독자에게 알린다(ADR-004).
         OnFeverChanged?.Invoke();
     }
 }
