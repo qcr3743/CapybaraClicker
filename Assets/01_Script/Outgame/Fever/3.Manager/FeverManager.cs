@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 피버 기획 값 연결을 확인해 Fever를 만들어 들고, 손 클릭으로 게이지를 채우면 알리는 매니저. 저장하지 않는다.
+// 피버 기획 값 연결을 확인해 Fever를 만들어 들고, 손 클릭으로 게이지를 채우거나 피버가 시작되면 알리며 지금 대미지 배율을 내보내는 매니저. 저장하지 않는다.
 public class FeverManager : SingletonBehaviour<FeverManager>
 {
     [SerializeField] private FeverSettingsSO _settings;
@@ -9,8 +9,11 @@ public class FeverManager : SingletonBehaviour<FeverManager>
     // 피버 엔티티. 이 매니저만 들고 있다.
     private Fever _fever;
 
-    // 누른 횟수가 바뀌면 알린다. 누가 듣는지는 모른다.
+    // 누른 횟수나 피버 상태가 바뀌면 알린다. 누가 듣는지는 모른다.
     public event Action OnFeverChanged;
+
+    // 지금 대미지 배율 (Fever.DamageMultiplier: 피버 중이면 기획 값의 배율, 아니면 1)
+    public double DamageMultiplier => _fever.DamageMultiplier;
 
     protected override void Awake()
     {
@@ -40,13 +43,13 @@ public class FeverManager : SingletonBehaviour<FeverManager>
 
     public void AddClick()
     {
-        // 누른 횟수가 바뀌지 않았으면 알리지 않는다.
+        // 누른 횟수나 피버 상태가 바뀌지 않았으면(피버 중이면) 알리지 않는다.
         if (!_fever.TryAddClick())
         {
             return;
         }
 
-        // 누른 횟수가 바뀌었음을 구독자에게 알린다.
+        // 누른 횟수나 피버 상태가 바뀌었음을 구독자에게 알린다.
         OnFeverChanged?.Invoke();
     }
 }

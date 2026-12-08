@@ -1,7 +1,7 @@
 using System;
 using NUnit.Framework;
 
-// 피버가 생성자 검사, 손 클릭으로 게이지 채우기, 게이지 비율과 표시 퍼센트 계산을 정해 둔 규칙대로 하는지 확인하는 테스트.
+// 피버가 생성자 검사, 손 클릭으로 게이지 채우기와 피버 시작, 게이지 비율·표시 퍼센트·대미지 배율 계산을 정해 둔 규칙대로 하는지 확인하는 테스트.
 public class FeverTests
 {
     private const int RequiredClicks = 30;
@@ -387,6 +387,278 @@ public class FeverTests
 
         // 확인: 표시 퍼센트가 100이어야 한다.
         Assert.That(fever.DisplayPercent, Is.EqualTo(100));
+    }
+
+    // ---------- Fever.Duration ----------
+
+    [Test]
+    public void 지속_시간_10으로_만들면_10이다()
+    {
+        // 준비: 지속 시간 10으로 피버를 만든다.
+        Fever fever = new Fever(RequiredClicks, 10f, DamageMultiplier);
+
+        // 실행: 지속 시간을 읽는다.
+        float duration = fever.Duration;
+
+        // 확인: 10이어야 한다.
+        Assert.That(duration, Is.EqualTo(10f));
+    }
+
+    // ---------- Fever.RemainingTime ----------
+
+    [Test]
+    public void 새_Fever면_0이다()
+    {
+        // 준비: 기본 값으로 새 피버를 만든다.
+        Fever fever = new Fever(RequiredClicks, Duration, DamageMultiplier);
+
+        // 실행: 남은 시간을 읽는다.
+        float remainingTime = fever.RemainingTime;
+
+        // 확인: 0이어야 한다.
+        Assert.That(remainingTime, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void 필요_클릭_수_30_지속_시간_10_누른_횟수_29에서_TryAddClick을_부르면_10이다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10, 누른 횟수 29인 피버를 만든다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 29);
+
+        // 실행: 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 남은 시간이 10이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(10f));
+    }
+
+    [Test]
+    public void 필요_클릭_수_30_지속_시간_2점5_누른_횟수_29에서_TryAddClick을_부르면_2점5다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 2.5, 누른 횟수 29인 피버를 만든다.
+        Fever fever = CreateFever(30, 2.5f, DamageMultiplier, 29);
+
+        // 실행: 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 남은 시간이 기획 값 2.5여야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(2.5f));
+    }
+
+    [Test]
+    public void 필요_클릭_수_30_누른_횟수_28에서_TryAddClick을_부르면_0이다()
+    {
+        // 준비: 필요 클릭 수 30, 누른 횟수 28인 피버를 만든다.
+        Fever fever = CreateFever(30, 28);
+
+        // 실행: 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 남은 시간이 0이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+    }
+
+    // ---------- Fever.IsActive ----------
+
+    [Test]
+    public void 필요_클릭_수_30_누른_횟수_29에서_TryAddClick을_부르면_true다()
+    {
+        // 준비: 필요 클릭 수 30, 누른 횟수 29인 피버를 만든다.
+        Fever fever = CreateFever(30, 29);
+
+        // 실행: 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    [Test]
+    public void 필요_클릭_수_30_누른_횟수_28에서_TryAddClick을_부르면_false다()
+    {
+        // 준비: 필요 클릭 수 30, 누른 횟수 28인 피버를 만든다.
+        Fever fever = CreateFever(30, 28);
+
+        // 실행: 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 피버가 아니어야 한다.
+        Assert.That(fever.IsActive, Is.False);
+    }
+
+    [Test]
+    public void 필요_클릭_수_1인_새_Fever에서_TryAddClick을_1번_부르면_true다()
+    {
+        // 준비: 필요 클릭 수 1인 새 피버를 만든다.
+        Fever fever = CreateFever(1, 0);
+
+        // 실행: 한 번 누른다.
+        fever.TryAddClick();
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    // ---------- Fever.GaugeRatio (피버 중) ----------
+
+    [Test]
+    public void 필요_클릭_수_30_지속_시간_10_누른_횟수_29에서_TryAddClick을_불러_피버가_시작되면_1이다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10, 누른 횟수 29인 피버를 만든다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 29);
+
+        // 실행: 한 번 더 눌러 피버를 시작한다.
+        fever.TryAddClick();
+
+        // 확인: 게이지 비율이 1이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f));
+    }
+
+    // ---------- Fever.DisplayPercent (피버 중) ----------
+
+    [Test]
+    public void 필요_클릭_수_30_지속_시간_10_누른_횟수_29에서_TryAddClick을_불러_피버가_시작되면_100이다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10, 누른 횟수 29인 피버를 만든다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 29);
+
+        // 실행: 한 번 더 눌러 피버를 시작한다.
+        fever.TryAddClick();
+
+        // 확인: 표시 퍼센트가 100이어야 한다.
+        Assert.That(fever.DisplayPercent, Is.EqualTo(100));
+    }
+
+    // ---------- Fever.DamageMultiplier ----------
+
+    [Test]
+    public void 대미지_배율_2인_새_Fever면_1이다()
+    {
+        // 준비: 대미지 배율 2인 새 피버를 만든다.
+        Fever fever = new Fever(RequiredClicks, Duration, 2);
+
+        // 실행: 대미지 배율을 읽는다.
+        double damageMultiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(damageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 대미지_배율_2인_피버_중_Fever면_2다()
+    {
+        // 준비: 대미지 배율 2인 피버를 만들고 필요 클릭 수만큼 눌러 피버를 시작한다.
+        Fever fever = CreateFever(RequiredClicks, Duration, 2, RequiredClicks);
+
+        // 실행: 대미지 배율을 읽는다.
+        double damageMultiplier = fever.DamageMultiplier;
+
+        // 확인: 2여야 한다.
+        Assert.That(damageMultiplier, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 대미지_배율_3인_피버_중_Fever면_3이다()
+    {
+        // 준비: 대미지 배율 3인 피버를 만들고 필요 클릭 수만큼 눌러 피버를 시작한다.
+        Fever fever = CreateFever(RequiredClicks, Duration, 3, RequiredClicks);
+
+        // 실행: 대미지 배율을 읽는다.
+        double damageMultiplier = fever.DamageMultiplier;
+
+        // 확인: 기획 값 3이어야 한다.
+        Assert.That(damageMultiplier, Is.EqualTo(3d));
+    }
+
+    [Test]
+    public void 대미지_배율_2_필요_클릭_수_30_누른_횟수_28에서_TryAddClick을_부르면_1이다()
+    {
+        // 준비: 대미지 배율 2, 필요 클릭 수 30, 누른 횟수 28인 피버를 만든다.
+        Fever fever = CreateFever(30, Duration, 2, 28);
+
+        // 실행: 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 피버가 아니므로 대미지 배율이 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 대미지_배율_0점5인_피버_중_Fever면_0점5다()
+    {
+        // 준비: 대미지 배율 0.5인 피버를 만들고 필요 클릭 수만큼 눌러 피버를 시작한다.
+        Fever fever = CreateFever(RequiredClicks, Duration, 0.5, RequiredClicks);
+
+        // 실행: 대미지 배율을 읽는다.
+        double damageMultiplier = fever.DamageMultiplier;
+
+        // 확인: 기획 값 0.5여야 한다.
+        Assert.That(damageMultiplier, Is.EqualTo(0.5d));
+    }
+
+    // ---------- Fever.TryAddClick (피버 중) ----------
+
+    [Test]
+    public void 피버_중_Fever_누른_횟수_30_남은_시간_10에서_부르면_false를_돌려준다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10인 피버를 30번 눌러 피버를 시작한다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 30);
+
+        // 실행: 피버 중에 한 번 더 누른다.
+        bool added = fever.TryAddClick();
+
+        // 확인: false여야 한다.
+        Assert.That(added, Is.False);
+    }
+
+    [Test]
+    public void 피버_중_Fever_누른_횟수_30_남은_시간_10에서_부르면_ClickCount는_30_그대로다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10인 피버를 30번 눌러 피버를 시작한다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 30);
+
+        // 실행: 피버 중에 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 누른 횟수가 30 그대로여야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(30));
+    }
+
+    [Test]
+    public void 피버_중_Fever_누른_횟수_30_남은_시간_10에서_부르면_RemainingTime은_10_그대로다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10인 피버를 30번 눌러 피버를 시작한다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 30);
+
+        // 실행: 피버 중에 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 남은 시간이 10 그대로여야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(10f));
+    }
+
+    [Test]
+    public void 피버_중_Fever_누른_횟수_30_남은_시간_10에서_부르면_IsActive는_true_그대로다()
+    {
+        // 준비: 필요 클릭 수 30, 지속 시간 10인 피버를 30번 눌러 피버를 시작한다.
+        Fever fever = CreateFever(30, 10f, DamageMultiplier, 30);
+
+        // 실행: 피버 중에 한 번 더 누른다.
+        fever.TryAddClick();
+
+        // 확인: 피버 중 그대로여야 한다.
+        Assert.That(fever.IsActive, Is.True);
+    }
+
+    private static Fever CreateFever(int requiredClicks, float duration, double damageMultiplier, int clickCount)
+    {
+        // 주어진 값으로 새 피버를 만들고, 누른 횟수만큼 TryAddClick을 부른다.
+        Fever fever = new Fever(requiredClicks, duration, damageMultiplier);
+        for (int i = 0; i < clickCount; i++)
+        {
+            fever.TryAddClick();
+        }
+        return fever;
     }
 
     private static Fever CreateFever(int requiredClicks, int clickCount)

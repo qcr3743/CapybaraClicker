@@ -1,8 +1,11 @@
 using System;
 
-// 피버 게이지의 누른 횟수를 들고, 손 클릭으로 채우며 게이지 비율과 표시 퍼센트를 계산하는 엔티티.
+// 피버 게이지의 누른 횟수와 남은 시간을 들고, 손 클릭으로 채워 가득 차면 피버를 시작하며 게이지 비율·표시 퍼센트·대미지 배율을 계산하는 엔티티.
 public class Fever : IReadOnlyFever
 {
+    // 피버 중에 쓰는 기획 값의 대미지 배율
+    private readonly double _damageMultiplier;
+
     // 필요 클릭 수 1 이상, 지속 시간·대미지 배율 0보다 큼을 검사하고 누른 횟수 0으로 시작한다
     public Fever(int requiredClicks, float duration, double damageMultiplier)
     {
@@ -24,17 +27,25 @@ public class Fever : IReadOnlyFever
             throw new ArgumentException($"대미지 배율은 0보다 커야 합니다. (damageMultiplier = {damageMultiplier})", nameof(damageMultiplier));
         }
 
-        // 필요 클릭 수를 들고 누른 횟수 0으로 시작한다
+        // 필요 클릭 수·지속 시간·대미지 배율을 들고 누른 횟수 0으로 시작한다
         RequiredClicks = requiredClicks;
+        Duration = duration;
+        _damageMultiplier = damageMultiplier;
         ClickCount = 0;
     }
 
     public int RequiredClicks { get; }
 
+    // 지속 시간(초)
+    public float Duration { get; }
+
     public int ClickCount { get; private set; }
 
-    // 이번 이슈에서는 피버를 시작하지 않으므로 늘 false
-    public bool IsActive => false;
+    // 피버를 시작하면 Duration, 아니면 0
+    public float RemainingTime { get; private set; }
+
+    // 남은 시간이 0보다 크면 피버 중
+    public bool IsActive => RemainingTime > 0;
 
     // ClickCount ÷ RequiredClicks (float 나눗셈)
     public float GaugeRatio => (float)ClickCount / RequiredClicks;
@@ -42,7 +53,10 @@ public class Fever : IReadOnlyFever
     // ClickCount * 100 / RequiredClicks (정수 나눗셈, ADR-006)
     public int DisplayPercent => ClickCount * 100 / RequiredClicks;
 
-    // 누른 횟수가 필요 클릭 수보다 작으면 1 더하고 true, 이미 필요 클릭 수면 바꾸지 않고 false
+    // 피버 중이면 생성자에서 받은 대미지 배율, 아니면 1
+    public double DamageMultiplier => IsActive ? _damageMultiplier : 1;
+
+    // 누른 횟수가 필요 클릭 수보다 작으면 1 더하고, 필요 클릭 수에 닿으면 피버를 시작하고 true. 이미 필요 클릭 수면 바꾸지 않고 false
     public bool TryAddClick()
     {
         // 이미 필요 클릭 수면 바꾸지 않고 false를 돌려준다
@@ -51,8 +65,16 @@ public class Fever : IReadOnlyFever
             return false;
         }
 
-        // 누른 횟수를 1 더하고 true를 돌려준다
+        // 누른 횟수를 1 더한다
         ClickCount++;
+
+        // 필요 클릭 수에 닿으면 남은 시간을 지속 시간으로 두어 피버를 시작한다
+        if (ClickCount >= RequiredClicks)
+        {
+            RemainingTime = Duration;
+        }
+
+        // true를 돌려준다
         return true;
     }
 }
