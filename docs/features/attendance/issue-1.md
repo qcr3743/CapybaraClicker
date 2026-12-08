@@ -191,9 +191,9 @@ public class UI_AttendanceButton : MonoBehaviour
 
 ## Play로 확인
 
-- [ ] Given GameScene에 로그인해 들어온 상태 / When HUD의 `AttendanceButton`을 누르면 / Then `UI_AttendancePopup`이 열린다.
-- [ ] Given 출석 창이 열린 상태 / When `CloseButton`을 누르면 / Then 창이 닫힌다.
-- [ ] Given 출석 창이 열린 상태 / When 7칸을 보면 / Then `Slot1`~`Slot7`에 1~7일차 보상 양이 `NumberExtension` 표기로 보인다(3일차는 골드 1,000,000을 줄인 표기).
-- [ ] Given 출석 창이 열린 상태 / When 칸의 상태 자식을 보면 / Then `Check`, `CheckIcon`, `DoneCover`, `Highlight`, `ReadyBg`, `ReadyGlow`가 모두 꺼져 있다.
-- [ ] Given `AttendanceManager`에 테이블이 연결되지 않았거나 테이블이 7줄이 아닌 상태 / When Play를 시작하면 / Then Console에 무엇이 문제인지 적힌 예외가 나온다.
-- [ ] Given 로그인하지 않은 상태 / When GameScene을 바로 Play하면 / Then 경고가 남고 LoginScene이 열린다.
+- [x] Given GameScene에 로그인해 들어온 상태 / When HUD의 `AttendanceButton`을 누르면 / Then `UI_AttendancePopup`이 열린다.
+- [x] Given 출석 창이 열린 상태 / When `CloseButton`을 누르면 / Then 창이 닫힌다.
+- [x] Given 출석 창이 열린 상태 / When 7칸을 보면 / Then `Slot1`~`Slot7`에 1~7일차 보상 양이 `NumberExtension` 표기로 보인다(3일차는 골드 1,000,000을 줄인 표기).
+- [x] Given 출석 창이 열린 상태 / When 칸의 상태 자식을 보면 / Then `Check`, `CheckIcon`, `DoneCover`, `Highlight`, `ReadyBg`, `ReadyGlow`가 모두 꺼져 있다.
+- [x] Given `AttendanceManager`에 테이블이 연결되지 않았거나 테이블이 7줄이 아닌 상태 / When Play를 시작하면 / Then Console에 무엇이 문제인지 적힌 예외가 나온다.
+- [x] Given 로그인하지 않은 상태 / When GameScene을 바로 Play하면 / Then 경고가 남고 LoginScene이 열린다.
