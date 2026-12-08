@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using UnityEngine;
 
-// 출석 기록(받은 칸 수, 마지막 수령일)을 계정(이메일)마다 PlayerPrefs에서 불러오는 저장소
+// 출석 기록(받은 칸 수, 마지막 수령일)을 계정(이메일)마다 PlayerPrefs에 저장하고 불러오는 저장소
 public class PlayerPrefsAttendanceRepository : IAttendanceRepository
 {
     // 날짜를 적고 읽는 형식
@@ -45,5 +45,23 @@ public class PlayerPrefsAttendanceRepository : IAttendanceRepository
         }
 
         return null;
+    }
+
+    public void SaveClaimedCount(int claimedCount)
+    {
+        // 받은 칸 수를 정수로 적는다
+        PlayerPrefs.SetInt(_keyPrefix + ClaimedCountKey, claimedCount);
+
+        // 앱이 갑자기 꺼져도 남도록 디스크에 바로 쓴다
+        PlayerPrefs.Save();
+    }
+
+    public void SaveLastClaimedDate(DateTime lastClaimedDate)
+    {
+        // 마지막 수령일을 yyyy-MM-dd 문자열로 적는다
+        PlayerPrefs.SetString(_keyPrefix + LastClaimedDateKey, lastClaimedDate.ToString(DateFormat, CultureInfo.InvariantCulture));
+
+        // 앱이 갑자기 꺼져도 남도록 디스크에 바로 쓴다
+        PlayerPrefs.Save();
     }
 }

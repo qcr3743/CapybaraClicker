@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 테이블을 연결·검사해 7일치 보상을 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내는 매니저.
+// 출석 보상 테이블을 연결·검사해 7일치 보상을 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내며, 수령하면 저장하고 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     // 로그인한 이메일이 없을 때 돌아갈 씬.
@@ -11,11 +11,14 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
-    // 출석 기록을 읽어 오는 곳. 어떻게 저장하는지는 모른다.
+    // 출석 기록을 저장하고 불러오는 곳. 어떻게 저장하는지는 모른다.
     private IAttendanceRepository _repository;
 
     // 출석 기록 엔티티. 이 매니저만 들고 있다.
     private Attendance _attendance;
+
+    // 출석 기록이 바뀌면 알린다. 누가 듣는지는 모른다.
+    public event Action OnAttendanceChanged;
 
     // 테이블의 7줄을 1일차부터 그대로 내보낸다.
     public IReadOnlyList<AttendanceReward> Rewards => _rewardTable.Rewards;
@@ -75,6 +78,23 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 출석 기록을 읽기 전용으로 돌려준다.
         return _attendance;
+    }
+
+    public bool TryClaim(DateTime today)
+    {
+        // 오늘 받을 수 없으면 저장하지도 알리지도 않고 실패로 돌려준다.
+        if (!_attendance.TryClaim(today))
+        {
+            return false;
+        }
+
+        // 바뀐 받은 칸 수와 마지막 수령일을 저장한다.
+        _repository.SaveClaimedCount(_attendance.ClaimedCount);
+        _repository.SaveLastClaimedDate(_attendance.LastClaimedDate.Value);
+
+        // 출석 기록이 바뀌었음을 구독자에게 알린다.
+        OnAttendanceChanged?.Invoke();
+        return true;
     }
 
     public DateTime GetToday()

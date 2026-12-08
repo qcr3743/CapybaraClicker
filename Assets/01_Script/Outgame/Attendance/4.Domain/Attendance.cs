@@ -67,4 +67,23 @@ public class Attendance : IReadOnlyAttendance
         // 그 밖의 칸은 아직 아님이다.
         return AttendanceSlotState.NotYet;
     }
+
+    // CanClaim(today)이면 받은 칸 수를 1 늘리고 마지막 수령일을 today의 날짜로 바꾼 뒤 true, 받을 수 없으면 아무것도 바꾸지 않고 false
+    public bool TryClaim(DateTime today)
+    {
+        // 오늘 받을 수 없으면 아무것도 바꾸지 않고 실패한다.
+        if (!CanClaim(today))
+        {
+            return false;
+        }
+
+        // 받은 칸 수를 1 늘린다.
+        ClaimedCount++;
+
+        // 마지막 수령일을 시각 없는 오늘 날짜로 바꾼다.
+        LastClaimedDate = today.Date;
+
+        // 수령에 성공했다.
+        return true;
+    }
 }

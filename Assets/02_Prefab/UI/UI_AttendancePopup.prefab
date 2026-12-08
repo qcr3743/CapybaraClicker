@@ -6675,6 +6675,7 @@ MonoBehaviour:
   - {fileID: 2791031748064093704}
   _closeButton: {fileID: 7265999942549944037}
   _claimButton: {fileID: 1803354095880356334}
+  _messageText: {fileID: 5418394000826805190}
 --- !u!1 &8200590151696863296
 GameObject:
   m_ObjectHideFlags: 0
