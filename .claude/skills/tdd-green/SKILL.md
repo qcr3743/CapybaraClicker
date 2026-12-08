@@ -24,8 +24,18 @@ Unity Editor가 이 프로젝트를 열고 있어야 한다. 이 프로젝트에
 
 1. 다시 컴파일: `unity recompile --no-banner`. 오류 표에 줄이 있으면 컴파일 오류다. 읽고 고친 뒤 다시 컴파일한다.
 2. 전체 EditMode 테스트: `unity command "test run" --mode EditMode --timeout 300 --result-only`. 실패가 있으면 `success: false`와 실패한 테스트 이름 일부만 나온다.
-3. 테스트마다 결과와 실패 메시지는 Editor가 쓴 `TestResults.xml`에서 읽는다(이 프로젝트는 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/CapybaraClicker/TestResults.xml`). 파일 수정 시각이 방금인지 확인한다. 이 PC에는 Python이 없으니 PowerShell의 `[xml]`로 `//test-case`의 `name`, `result`, `failure/message`를 뽑는다.
-4. Editor에 연결할 수 없으면 테스트를 돌리지 못했다고 그대로 알리고 멈춘다. 결과를 지어내지 않는다.
+3. **결과 파일이 새것인지 확인한다.** 테스트마다 결과와 실패 메시지는 Editor가 쓴 `TestResults.xml`에서 읽는다(이 프로젝트는 `%USERPROFILE%/AppData/LocalLow/DefaultCompany/CapybaraClicker/TestResults.xml`). 다시 컴파일한 직후에는 테스트가 돌지 않아 파일이 그대로 남는 일이 있다.
+   - 2번을 부르기 전과 후의 파일 수정 시각을 비교한다(bash: `stat -c %Y "$X"`).
+   - 그대로면 몇 초 쉬고 2번을 다시 부른다. 최대 3번까지 한다. 이 다시 돌림은 "고친 횟수"에 넣지 않는다.
+   - 3번 다 그대로면 테스트를 돌리지 못했다고 알리고 멈춘다. 이전 결과를 이번 결과로 읽지 않는다.
+4. 결과를 뽑는다. 이 PC에는 Python이 없으니 PowerShell을 쓴다. bash 작은따옴표 안에서는 XPath의 `[@result='Failed']` 따옴표가 사라지므로, 아래처럼 `result` 속성을 PowerShell에서 거른다.
+
+   ```bash
+   powershell -NoProfile -Command '$p="$env:USERPROFILE\AppData\LocalLow\DefaultCompany\CapybaraClicker\TestResults.xml"; [xml]$x=Get-Content -Encoding UTF8 $p; $r=$x."test-run"; "time=" + (Get-Item $p).LastWriteTime.ToString("HH:mm:ss") + " total=" + $r.total + " passed=" + $r.passed + " failed=" + $r.failed; $x.SelectNodes("//test-case") | ? { $_.result -eq "Failed" } | % { $m=($_.failure.message.InnerText -replace "\s+"," "); $_.name + " :: " + $m.Substring(0,[Math]::Min(160,$m.Length)) }'
+   ```
+
+   1~4를 한 스크립트로 묶어 scratchpad에 두고 매번 같은 것을 부르면 편하다.
+5. Editor에 연결할 수 없으면 테스트를 돌리지 못했다고 그대로 알리고 멈춘다. 결과를 지어내지 않는다.
 
 `4.Domain`을 고치면 Stop 훅(`.claude/hooks/domain-tests.sh`)도 EditMode 테스트를 돌린다. 훅 결과와 이 단계의 결과가 다르면 훅 결과를 그대로 알린다.
 
@@ -65,6 +75,7 @@ Unity Editor가 이 프로젝트를 열고 있어야 한다. 이 프로젝트에
   - 다른 실패 테스트를 위한 분기를 미리 넣지 않는다. 예: 정상 테이블이 예외 없이 지나가게 하는 테스트를 통과시킬 때는 `Validate`를 빈 본문으로 두고, 줄 수 검사는 그것을 요구하는 테스트 차례에 넣는다.
   - 하드코딩으로 통과시키지 않는다. 테스트가 넣은 값과 상관없이 정해진 값을 돌려주는 식(예: `Amount => 10`)은 쓰지 않는다. 시그니처와 spec-fixed.md가 말하는 규칙 그대로 쓰되, 그 테스트가 요구하는 부분까지만 쓴다.
   - 아직 다른 테스트가 부르는 멤버의 `NotImplementedException`은 건드리지 않는다.
+  - 앞에서 쓴 검사의 조건을 넓히면(예: 양 검사에 무한대를 더함), 같은 검사의 예외 메시지와 주석도 새 조건에 맞게 고친다. 이것은 리팩터링이 아니라 같은 변경의 일부다. 동작은 지금 고른 테스트가 요구하는 만큼만 바꾼다.
 - **바꾸기 전 상태를 기억한다.** 3단계에서 되돌릴 수 있게 바꾼 파일과 바꾸기 전 내용을 기억해 둔다.
 
 ### 3. 다시 돌리기
