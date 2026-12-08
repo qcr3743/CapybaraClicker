@@ -270,46 +270,31 @@ public class UI_AttendancePopup : MonoBehaviour
 
 ## Play로 확인
 
-- [ ] Given 출석 기록이 없는 새 계정 / When 출석 창을 열면 / Then `Slot1`의 `Highlight`, `ReadyBg`가 켜지고 `ClaimButton`을 누를 수 있게 보인다.
-- [ ] Given PlayerPrefs에 받은 칸 수 3, 마지막 수령일 어제를 넣은 계정 / When 출석 창을 열면 / Then `Slot1`~`Slot3`에 `Check`, `CheckIcon`, `DoneCover`가 켜지고 `Slot4`에 `Highlight`, `ReadyBg`가 켜진다.
-- [ ] Given PlayerPrefs에 받은 칸 수 6, 마지막 수령일 어제를 넣은 계정 / When 출석 창을 열면 / Then `Slot7`에 `Highlight`, `ReadyGlow`가 켜진다.
-- [ ] Given PlayerPrefs에 마지막 수령일 오늘을 넣은 계정 / When 출석 창을 열면 / Then 오늘 받을 칸이 없고 `ClaimButton`을 누를 수 없다.
-- [ ] Given PlayerPrefs의 받은 칸 수가 -5, 마지막 수령일이 읽을 수 없는 문자열인 계정 / When GameScene에 들어가 출석 창을 열면 / Then 예외 없이 칸 수 0, 받은 적 없음으로 보고 `Slot1`을 오늘 받을 칸으로 그린다.
-- [ ] Given 기록이 다른 두 계정 / When 각 계정으로 로그인해 출석 창을 열면 / Then 계정마다 자기 기록대로 보인다.
+- [x] Given 출석 기록이 없는 새 계정 / When 출석 창을 열면 / Then `Slot1`의 `Highlight`, `ReadyBg`가 켜지고 `ClaimButton`을 누를 수 있게 보인다.
+- [x] Given PlayerPrefs에 받은 칸 수 3, 마지막 수령일 어제를 넣은 계정 / When 출석 창을 열면 / Then `Slot1`~`Slot3`에 `Check`, `CheckIcon`, `DoneCover`가 켜지고 `Slot4`에 `Highlight`, `ReadyBg`가 켜진다.
+- [x] Given PlayerPrefs에 받은 칸 수 6, 마지막 수령일 어제를 넣은 계정 / When 출석 창을 열면 / Then `Slot7`에 `Highlight`, `ReadyGlow`가 켜진다.
+- [x] Given PlayerPrefs에 마지막 수령일 오늘을 넣은 계정 / When 출석 창을 열면 / Then 오늘 받을 칸이 없고 `ClaimButton`을 누를 수 없다.
+- [x] Given PlayerPrefs의 받은 칸 수가 -5, 마지막 수령일이 읽을 수 없는 문자열인 계정 / When GameScene에 들어가 출석 창을 열면 / Then 예외 없이 칸 수 0, 받은 적 없음으로 보고 `Slot1`을 오늘 받을 칸으로 그린다.
+- [x] Given 기록이 다른 두 계정 / When 각 계정으로 로그인해 출석 창을 열면 / Then 계정마다 자기 기록대로 보인다.
 
-## 자율 루프 결과
+## 진행 결과
 
 | 단계 | 결과 | 요약 |
 | --- | --- | --- |
-| 시나리오 | OK | 정상 10 · 경계 17 · 예외 4, 이미 동작 0 |
-| Red | OK | 새 테스트 31개: 구현 없음 31 · 아직 안 함 0 · 이미 동작 0 |
-| Green | OK (1번째) | 실패 31개 → 0개, 기존 테스트 41개 통과 |
-| 완료 조건 검증 | OK | EditMode ✅ 8 / ⚠️ 0 / ❌ 0 |
-| Refactor | OK | 고칠 것 0개, 72개 통과(기준선과 같음) |
-| 커밋 | (커밋 뒤 해시는 최종 보고에) | |
+| 시나리오 | OK (자율 루프) | 정상 10 · 경계 17 · 예외 4, 이미 동작 0 |
+| Red | OK (자율 루프) | 새 테스트 31개: 구현 없음 31 · 아직 안 함 0 · 이미 동작 0 |
+| Green | OK (자율 루프, 1번째) | 실패 31개 → 0개, 기존 테스트 41개 통과 |
+| Refactor (도메인) | OK (자율 루프) | 고칠 것 0개, 72개 통과 |
+| 커밋 (도메인) | `5f12d11` | 자율 루프가 이번 이슈 밖 파일(`docs/harness-flow.excalidraw`) 때문에 STOP한 뒤 이슈 2 파일만 따로 커밋 |
+| 화면 연결 | OK | 저장소·매니저·UI 연결, 프리팹 `_claimedObjects`·`_readyObjects`·`_claimButton` 연결, 72개 통과 |
+| Play 확인 | OK | 통과 6 · 실패 0 · 사람 확인 0 (Play 모드에서 서브에이전트가 확인) |
+| 완료 조건 검증 | OK | EditMode ✅ 8 / ⚠️ 0 / ❌ 0, Play ✅ 6 / ⚠️ 0 / ❌ 0 |
+| Refactor (화면) | OK | 1개 중 1개 적용(`AttendanceManager.Awake` 저장소 null 검사 묶기), 72개 통과, Play 재확인 6개 통과 |
 
-### Play로 확인할 것
+### 화면 연결에서 정한 것
 
-화면 연결(사이클 4단계)은 하지 않았다. 연결한 뒤 사람이 Play에서 본다.
+- PlayerPrefs 키 끝 이름: `ClaimedCount`(int), `LastClaimedDate`(string, `yyyy-MM-dd`). spec-fixed.md에는 앞머리 `{이메일}_Attendance_`만 정해져 있다.
 
-- [ ] Given 출석 기록이 없는 새 계정 / When 출석 창을 열면 / Then Slot1의 Highlight, ReadyBg가 켜지고 ClaimButton을 누를 수 있게 보인다.
-  - 볼 것: 새 이메일로 회원가입하고 로그인한다. HUD의 AttendanceButton을 누른 뒤 UI_AttendancePopup/Window/Days/Slot1의 Highlight와 ReadyBg가 켜졌는지, ClaimButton의 interactable이 true인지 본다.
-- [ ] Given PlayerPrefs에 받은 칸 수 3, 마지막 수령일 어제를 넣은 계정 / When 출석 창을 열면 / Then Slot1~Slot3에 Check, CheckIcon, DoneCover가 켜지고 Slot4에 Highlight, ReadyBg가 켜진다.
-  - 볼 것: PlayerPrefs의 {이메일}_Attendance_ 키에 받은 칸 수 3과 어제 날짜(yyyy-MM-dd)를 넣고 그 계정으로 로그인해 AttendanceButton을 누른다. Slot1~3의 Check, CheckIcon, DoneCover와 Slot4의 Highlight, ReadyBg가 켜졌는지 본다.
-- [ ] Given PlayerPrefs에 받은 칸 수 6, 마지막 수령일 어제를 넣은 계정 / When 출석 창을 열면 / Then Slot7에 Highlight, ReadyGlow가 켜진다.
-  - 볼 것: 받은 칸 수 6과 어제 날짜를 넣은 계정으로 창을 열고 Slot7의 Highlight와 ReadyGlow가 켜졌는지 본다.
-- [ ] Given PlayerPrefs에 마지막 수령일 오늘을 넣은 계정 / When 출석 창을 열면 / Then 오늘 받을 칸이 없고 ClaimButton을 누를 수 없다.
-  - 볼 것: 마지막 수령일에 오늘 날짜를 넣은 계정으로 창을 열고, 어느 칸에도 Highlight, ReadyBg, ReadyGlow가 켜지지 않았는지, ClaimButton의 interactable이 false인지 본다.
-- [ ] Given PlayerPrefs의 받은 칸 수가 -5, 마지막 수령일이 읽을 수 없는 문자열인 계정 / When GameScene에 들어가 출석 창을 열면 / Then 예외 없이 칸 수 0, 받은 적 없음으로 보고 Slot1을 오늘 받을 칸으로 그린다.
-  - 볼 것: 받은 칸 수 -5와 'abc' 같은 날짜 문자열을 넣고 그 계정으로 로그인해 Console에 예외가 없는지 본다. 창을 열어 Slot1의 Highlight, ReadyBg가 켜졌는지와 ClaimButton을 누를 수 있는지 본다.
-- [ ] Given 기록이 다른 두 계정 / When 각 계정으로 로그인해 출석 창을 열면 / Then 계정마다 자기 기록대로 보인다.
-  - 볼 것: 계정 A에는 받은 칸 수 3과 어제 날짜를 넣고 계정 B에는 기록을 넣지 않는다. A로 로그인해 Slot4가 오늘 칸인지 보고, Play를 멈춘 뒤 B로 로그인해 Slot1이 오늘 칸인지 본다.
+### 다음 이슈에서 챙길 것
 
-## 자율 루프 STOP
-
-- 단계: 커밋
-- 이유: 이번 이슈 밖 파일이 바뀜: docs/harness-flow.excalidraw
-- 자세히:
-  - `docs/harness-flow.excalidraw`는 루프 시작 때(0단계) 없던 추적되지 않은 파일이다. 루프 도중(15:07)에 생겼고, 1~5단계 어느 서브에이전트의 `files`에도 없다.
-- 그때까지의 결과: 시나리오 OK, Red OK, Green OK(1번째), 완료 조건 검증 OK, Refactor OK, 커밋 STOP
-- 다시 할 때: 그 파일을 어떻게 할지 정한 뒤(따로 커밋하거나 옮기거나 지운다), 이번 이슈 파일만 경로를 적어 커밋한다
+- 받은 칸 수가 7(또는 저장 값 7 이상이 7로 맞춰진 경우)이면 지금은 일곱 칸이 모두 받음인데 `CanClaim`이 true라 `ClaimButton`이 눌리는 상태로 보인다. 이슈 4의 "7이면 1일차" 분기에서 다룬다.

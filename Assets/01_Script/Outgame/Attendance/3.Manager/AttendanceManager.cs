@@ -3,13 +3,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 테이블을 연결·검사하고 7일치 보상을 내보내는 매니저. 출석 기록은 아직 다루지 않는다.
+// 출석 보상 테이블을 연결·검사해 7일치 보상을 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     // 로그인한 이메일이 없을 때 돌아갈 씬.
     private const string LoginSceneName = "LoginScene";
 
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
+
+    // 출석 기록을 읽어 오는 곳. 어떻게 저장하는지는 모른다.
+    private IAttendanceRepository _repository;
+
+    // 출석 기록 엔티티. 이 매니저만 들고 있다.
+    private Attendance _attendance;
 
     // 테이블의 7줄을 1일차부터 그대로 내보낸다.
     public IReadOnlyList<AttendanceReward> Rewards => _rewardTable.Rewards;
@@ -45,5 +51,35 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
                 SceneManager.LoadScene(LoginSceneName);
             }
         }
+        else
+        {
+            // 이메일을 넘겨 계정마다 따로 읽는 저장소를 만든다.
+            _repository = new PlayerPrefsAttendanceRepository(email);
+        }
+
+        // 저장된 기록을 불러온다. 저장소가 없으면 씬이 바뀌기 전까지 받은 적 없음으로 둔다.
+        int savedCount = 0;
+        DateTime? lastClaimedDate = null;
+        if (_repository != null)
+        {
+            savedCount = _repository.LoadClaimedCount();
+            lastClaimedDate = _repository.LoadLastClaimedDate();
+        }
+
+        // 받은 칸 수가 손상돼 범위 밖이면 0~DayCount로 맞춰 기록을 만든다.
+        int claimedCount = Mathf.Clamp(savedCount, 0, AttendanceRewardTableSO.DayCount);
+        _attendance = new Attendance(claimedCount, lastClaimedDate);
+    }
+
+    public IReadOnlyAttendance Get()
+    {
+        // 출석 기록을 읽기 전용으로 돌려준다.
+        return _attendance;
+    }
+
+    public DateTime GetToday()
+    {
+        // 기기 현지 시각의 오늘 날짜를 정하는 유일한 곳이다.
+        return DateTime.Now.Date;
     }
 }

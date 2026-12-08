@@ -9,8 +9,11 @@ public class UI_AttendanceSlot : MonoBehaviour
 
     [SerializeField] private TextMeshProUGUI _amountText;
 
-    // Check, CheckIcon, DoneCover, Highlight, ReadyBg(Slot7은 ReadyGlow)
-    [SerializeField] private GameObject[] _stateObjects;
+    // 받음일 때 켠다: Check, CheckIcon, DoneCover
+    [SerializeField] private GameObject[] _claimedObjects;
+
+    // 오늘 받을 칸일 때 켠다: Highlight, ReadyBg (Slot7은 Highlight, ReadyGlow)
+    [SerializeField] private GameObject[] _readyObjects;
 
     public void SetReward(AttendanceReward reward)
     {
@@ -19,11 +22,20 @@ public class UI_AttendanceSlot : MonoBehaviour
 
         // 양을 NumberExtension 표기로 줄여 "+10 젬"처럼 적는다.
         _amountText.text = $"+{reward.Amount.ToFormattedString()} {currencyName}";
+    }
 
-        // 출석 기록은 아직 없으므로 상태 자식을 모두 끈다.
-        foreach (GameObject stateObject in _stateObjects)
+    public void SetState(AttendanceSlotState state)
+    {
+        // 받음 자식은 받음일 때만 켠다.
+        foreach (GameObject claimedObject in _claimedObjects)
         {
-            stateObject.SetActive(false);
+            claimedObject.SetActive(state == AttendanceSlotState.Claimed);
+        }
+
+        // 오늘 받을 칸 자식은 오늘 받을 칸일 때만 켠다.
+        foreach (GameObject readyObject in _readyObjects)
+        {
+            readyObject.SetActive(state == AttendanceSlotState.Ready);
         }
     }
 }

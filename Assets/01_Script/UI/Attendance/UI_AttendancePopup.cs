@@ -1,13 +1,17 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 출석 창을 열고 닫으며, 열 때 7칸에 보상을 그리는 UI 클래스.
+// 출석 창을 열고 닫으며, 열 때 7칸에 보상과 칸 상태를 그리고 받기 버튼 상태를 정하는 UI 클래스.
 public class UI_AttendancePopup : MonoBehaviour
 {
     // Slot1~Slot7을 하나씩 연결한다(Slot7은 Window/Days 밖).
     [SerializeField] private UI_AttendanceSlot[] _slots;
     [SerializeField] private Button _closeButton;
+
+    // 오늘 보상 받기 버튼. 누르는 동작은 이슈 3에서 연결한다.
+    [SerializeField] private Button _claimButton;
 
     private void Awake()
     {
@@ -30,14 +34,20 @@ public class UI_AttendancePopup : MonoBehaviour
             return;
         }
 
-        // 매니저에서 7일치 보상을 받는다.
+        // 매니저에서 7일치 보상, 출석 기록, 오늘 날짜를 받는다.
         IReadOnlyList<AttendanceReward> rewards = AttendanceManager.Instance.Rewards;
+        IReadOnlyAttendance attendance = AttendanceManager.Instance.Get();
+        DateTime today = AttendanceManager.Instance.GetToday();
 
-        // 1일차부터 차례대로 칸에 보상을 그린다.
+        // 1일차부터 차례대로 칸에 보상과 상태를 그린다.
         for (int i = 0; i < _slots.Length; i++)
         {
             _slots[i].SetReward(rewards[i]);
+            _slots[i].SetState(attendance.GetSlotState(i + 1, today));
         }
+
+        // 오늘 받을 수 있을 때만 받기 버튼을 누를 수 있게 한다.
+        _claimButton.interactable = attendance.CanClaim(today);
 
         // 창을 켠다.
         gameObject.SetActive(true);

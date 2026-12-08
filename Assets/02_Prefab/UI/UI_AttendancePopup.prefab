@@ -1495,10 +1495,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 4211521221772222666}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 2515634476213366687}
   - {fileID: 5243079511635986155}
   - {fileID: 3180888071232834133}
+  _readyObjects:
   - {fileID: 8337093536027162986}
   - {fileID: 3354528323810857198}
 --- !u!1 &2480922812994164041
@@ -2505,10 +2506,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 5645574717779706162}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 3545960024375413545}
   - {fileID: 586883207864240009}
   - {fileID: 3505399480894342143}
+  _readyObjects:
   - {fileID: 227786356711267829}
   - {fileID: 8145860278890285090}
 --- !u!1 &3505399480894342143
@@ -3154,10 +3156,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 5055378624899162435}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 4529991664441290956}
   - {fileID: 2275469939677479952}
   - {fileID: 7462613060015558052}
+  _readyObjects:
   - {fileID: 8036426712072092748}
   - {fileID: 961034680065276937}
 --- !u!1 &4228153180196696965
@@ -4217,10 +4220,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 4064046890535654754}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 491571072753483435}
   - {fileID: 7108209138975505587}
   - {fileID: 6533746633915063146}
+  _readyObjects:
   - {fileID: 2710947669530066531}
   - {fileID: 7876190362890076811}
 --- !u!1 &5150048018684807441
@@ -4317,10 +4321,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 4152535731175510879}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 6962033446622048323}
   - {fileID: 316528593705025536}
   - {fileID: 4283540857134667571}
+  _readyObjects:
   - {fileID: 5577494708770463356}
   - {fileID: 1334904362845152736}
 --- !u!1 &5243079511635986155
@@ -5602,10 +5607,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 2405957881308689811}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 1249242409777110732}
   - {fileID: 1181217912650833535}
   - {fileID: 382909701115992128}
+  _readyObjects:
   - {fileID: 4766812194821520756}
   - {fileID: 3654192223735872200}
 --- !u!1 &6922429960797393624
@@ -6668,6 +6674,7 @@ MonoBehaviour:
   - {fileID: 60852969629523822}
   - {fileID: 2791031748064093704}
   _closeButton: {fileID: 7265999942549944037}
+  _claimButton: {fileID: 1803354095880356334}
 --- !u!1 &8200590151696863296
 GameObject:
   m_ObjectHideFlags: 0
@@ -7161,9 +7168,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 359870961559218974}
-  _stateObjects:
+  _claimedObjects:
   - {fileID: 3302908021246154972}
   - {fileID: 5755191890213515924}
   - {fileID: 5658337139054362130}
+  _readyObjects:
   - {fileID: 2345904187171976887}
   - {fileID: 53355879365892429}
