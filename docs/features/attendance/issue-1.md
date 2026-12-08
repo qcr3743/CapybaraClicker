@@ -159,26 +159,26 @@ public class UI_AttendanceButton : MonoBehaviour
 
 ### AttendanceReward
 
-- [ ] [정상] AttendanceReward — 재화 종류 Gem, 양 10을 넣으면 `CurrencyType`은 Gem, `Amount`는 10이다
+- [x] [정상] AttendanceReward — 재화 종류 Gem, 양 10을 넣으면 `CurrencyType`은 Gem, `Amount`는 10이다
 
 ### AttendanceRewardTableSO.Rewards
 
-- [ ] [정상] AttendanceRewardTableSO.Rewards — spec-fixed.md '보상' 절의 7줄을 넣으면 1일차부터 넣은 순서대로 돌려준다(3일차는 Gold 1,000,000)
+- [x] [정상] AttendanceRewardTableSO.Rewards — spec-fixed.md '보상' 절의 7줄을 넣으면 1일차부터 넣은 순서대로 돌려준다(3일차는 Gold 1,000,000)
 
 ### AttendanceRewardTableSO.Validate
 
-- [ ] [정상] AttendanceRewardTableSO.Validate — spec-fixed.md '보상' 절의 7줄(양이 모두 0보다 큼)이면 예외를 던지지 않는다
-- [ ] [경계] AttendanceRewardTableSO.Validate — 6줄이면 InvalidOperationException을 던진다
-- [ ] [경계] AttendanceRewardTableSO.Validate — 8줄이면 InvalidOperationException을 던진다
-- [ ] [경계] AttendanceRewardTableSO.Validate — 0줄이면 InvalidOperationException을 던진다
-- [ ] [경계] AttendanceRewardTableSO.Validate — 줄 수가 6이면 예외 메시지에 지금 줄 수 6이 들어 있다
-- [ ] [경계] AttendanceRewardTableSO.Validate — 7일차 양만 0이면 InvalidOperationException을 던진다
-- [ ] [경계] AttendanceRewardTableSO.Validate — 1일차 양만 0이면 InvalidOperationException을 던진다
-- [ ] [예외] AttendanceRewardTableSO.Validate — 3일차 양이 -10이면 InvalidOperationException을 던진다
-- [ ] [예외] AttendanceRewardTableSO.Validate — 3일차 양이 -10이면 예외 메시지에 3일차와 값 -10이 들어 있다
-- [ ] [예외] AttendanceRewardTableSO.Validate — 양이 NaN인 줄이 있으면 InvalidOperationException을 던진다
-- [ ] [예외] AttendanceRewardTableSO.Validate — 양이 양의 무한대인 줄이 있으면 InvalidOperationException을 던진다
-- [ ] [예외] AttendanceRewardTableSO.Validate — 재화 종류가 `CurrencyType.Count`인 줄이 있으면 InvalidOperationException을 던진다
+- [x] [정상] AttendanceRewardTableSO.Validate — spec-fixed.md '보상' 절의 7줄(양이 모두 0보다 큼)이면 예외를 던지지 않는다
+- [x] [경계] AttendanceRewardTableSO.Validate — 6줄이면 InvalidOperationException을 던진다
+- [x] [경계] AttendanceRewardTableSO.Validate — 8줄이면 InvalidOperationException을 던진다
+- [x] [경계] AttendanceRewardTableSO.Validate — 0줄이면 InvalidOperationException을 던진다
+- [x] [경계] AttendanceRewardTableSO.Validate — 줄 수가 6이면 예외 메시지에 지금 줄 수 6이 들어 있다
+- [x] [경계] AttendanceRewardTableSO.Validate — 7일차 양만 0이면 InvalidOperationException을 던진다
+- [x] [경계] AttendanceRewardTableSO.Validate — 1일차 양만 0이면 InvalidOperationException을 던진다
+- [x] [예외] AttendanceRewardTableSO.Validate — 3일차 양이 -10이면 InvalidOperationException을 던진다
+- [x] [예외] AttendanceRewardTableSO.Validate — 3일차 양이 -10이면 예외 메시지에 3일차와 값 -10이 들어 있다
+- [x] [예외] AttendanceRewardTableSO.Validate — 양이 NaN인 줄이 있으면 InvalidOperationException을 던진다
+- [x] [예외] AttendanceRewardTableSO.Validate — 양이 양의 무한대인 줄이 있으면 InvalidOperationException을 던진다
+- [x] [예외] AttendanceRewardTableSO.Validate — 재화 종류가 `CurrencyType.Count`인 줄이 있으면 InvalidOperationException을 던진다
 
 ## 완료 조건 대조
 

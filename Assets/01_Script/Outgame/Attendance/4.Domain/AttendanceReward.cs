@@ -8,7 +8,7 @@ public class AttendanceReward
     [SerializeField] private CurrencyType _currencyType;
     [SerializeField] private double _amount;
 
-    public CurrencyType CurrencyType => throw new NotImplementedException();
+    public CurrencyType CurrencyType => _currencyType;
 
-    public double Amount => throw new NotImplementedException();
+    public double Amount => _amount;
 }
