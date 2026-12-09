@@ -17,8 +17,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석 기록 엔티티. 이 매니저만 들고 있다.
     private Attendance _attendance;
 
-    // 마지막으로 확인한 오늘 날짜. Awake에서 정하고 저장하지 않는다.
-    private DateTime _lastCheckedDate;
+    // 날짜가 바뀌었는지 알려 주는 감지기. Awake에서 만들고 저장하지 않는다.
+    private DateChangeDetector _dateChangeDetector;
 
     // 출석 기록이 바뀌면 알린다. 누가 듣는지는 모른다.
     public event Action OnAttendanceChanged;
@@ -77,7 +77,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _attendance = new Attendance(claimedCount, lastClaimedDate);
 
         // 지금 오늘 날짜를 마지막으로 확인한 날짜로 둔다.
-        _lastCheckedDate = GetToday();
+        _dateChangeDetector = new DateChangeDetector(GetToday());
     }
 
     private void OnApplicationPause(bool pauseStatus)
@@ -117,15 +117,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     public void CheckDateChanged()
     {
-        // 오늘 날짜가 마지막으로 확인한 날짜와 같으면 아무것도 하지 않는다.
-        DateTime today = GetToday();
-        if (today == _lastCheckedDate)
+        // 오늘 날짜가 마지막으로 확인한 날짜와 같으면 아무것도 하지 않는다. 시계를 뒤로 돌린 경우는 바뀐 것으로 본다.
+        if (!_dateChangeDetector.HasChanged(GetToday()))
         {
             return;
         }
-
-        // 바뀐 날짜를 기억한다. 시계를 뒤로 돌린 경우도 바뀐 것으로 본다.
-        _lastCheckedDate = today;
 
         // 날짜가 바뀌었음을 구독자에게 알린다.
         OnAttendanceChanged?.Invoke();
@@ -133,7 +129,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     public DateTime GetToday()
     {
-        // 기기 현지 시각의 오늘 날짜를 정하는 유일한 곳이다.
-        return DateTime.Now.Date;
+        // 오늘 날짜를 정하는 유일한 곳(DeviceDate)에서 받는다.
+        return DeviceDate.Today;
     }
 }
