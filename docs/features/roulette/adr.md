@@ -76,12 +76,14 @@ SpinButton 클릭
   - `RouletteManager`는 `GetToday()`에서 `DeviceDate.Today`를 돌려주고, `DateChangeDetector` 필드를 든다. `CheckDateChanged()`는 `HasChanged(GetToday())`가 true일 때만 `OnRouletteChanged`를 낸다. 팝업 열기, 앱 복귀(`OnApplicationPause(false)`), 돌리기 시작 때 부른다. 자정은 실시간으로 감지하지 않는다.
   - **출석도 같은 코드로 바꾼다.** `AttendanceManager`의 `GetToday()`는 `DeviceDate.Today`를 돌려주고, `_lastCheckedDate` 비교를 `DateChangeDetector`로 바꾼다. 공개 메서드(`GetToday()`, `CheckDateChanged()`)와 이벤트는 그대로 두어 `ClaimAttendanceUseCase`와 출석 UI는 고치지 않는다. 이 변경은 룰렛 이슈보다 먼저 하는 **별도 리팩터링**이며, 출석 동작은 바꾸지 않고 기존 출석 테스트가 계속 통과해야 하며 따로 커밋한다.
   - 난수는 룰렛 매니저의 `System.Random` 필드에서 `NextDouble()`(`[0, 1)`)로 만들어 `ReserveSlot`에 넘긴다. 난수는 룰렛만 쓰므로 공용으로 모으지 않는다.
+  - `System.Random`의 시드는 기본 생성자(시각 기반)에 맡기지 않고 `new System.Random(Guid.NewGuid().GetHashCode())`로 정한다.
 - **이유**:
   - 스펙이 "도메인은 오늘 날짜와 난수를 매개변수로 받는다"고 정했고, 그 값을 만드는 곳이 하나여야 한다.
   - 출석과 룰렛이 "기기 현지 자정, 실시간 감지 없음, 세 시점에 다시 확인"이라는 같은 규칙을 쓴다. 코드를 두 벌 두면 한쪽만 고쳐 두 기능의 날짜 동작이 어긋날 수 있다.
   - 서버 시각으로 바꿀 때 고칠 곳이 `DeviceDate` 한 곳이 된다.
   - 날짜 변경 판단을 MonoBehaviour 밖으로 빼면 EditMode 테스트로 확인할 수 있다. 지금 출석의 `CheckDateChanged()`는 매니저 안에 있어 테스트로 덮지 못한다.
   - `System.Random.NextDouble()`은 스펙의 "0 이상 1 미만"과 범위가 정확히 같다.
+  - 기본 생성자의 시드는 시각(ms)이라 실행 때마다 값이 서로 가깝다. 이 생성기는 가까운 시드에서 첫 몇 번의 값이 거의 같게 나와, 구현 뒤 Play에서 실행할 때마다 첫 결과가 같은 칸(5번 칸, 30젬)으로 나오는 것을 확인했다. 시드를 Guid 해시로 정하면 시드가 넓게 퍼져 첫 결과도 고르게 나온다(수정 뒤 Play에서 칸이 달라지는 것을 확인했다).
 - **장점**:
   - 두 기능의 날짜 동작이 코드 수준에서 같다.
   - 서버 시각 도입 때 `DeviceDate` 한 곳만 고친다.
@@ -91,13 +93,15 @@ SpinButton 클릭
   - 이미 끝난 출석 코드(`AttendanceManager`)를 고친다. 동작을 바꾸지 않는 리팩터링이지만 회귀 위험이 있어, 출석 EditMode 테스트와 Play(창 열기·앱 복귀·수령 때 날짜 확인)로 다시 확인해야 한다.
   - `OnApplicationPause`에서 `CheckDateChanged()`를 부르는 몇 줄은 매니저마다 남는다. 매니저마다 이벤트가 달라 공용으로 빼면 오히려 복잡해진다.
   - `DeviceDate`가 static이라 매니저 안에서 날짜를 바꿔 끼울 수 없다. 날짜를 넣는 테스트는 도메인과 `DateChangeDetector`에서만 한다.
-  - 매니저 안의 난수는 테스트에서 고정할 수 없어, "실제로 고르게 뽑는가"는 테스트로 확인하지 않는다. 프로젝트의 다른 난수(`UnityEngine.Random`)와 종류가 섞인다.
+  - 매니저 안의 난수는 테스트에서 고정할 수 없어, "실제로 고르게 뽑는가"는 테스트로 확인하지 않는다. 시드도 Guid로 정해 실행마다 달라지므로 같은 결과를 재현하려면 Play에서 칸을 따로 지정해야 한다. 프로젝트의 다른 난수(`UnityEngine.Random`)와 종류가 섞인다.
+  - 시드 문제는 EditMode 테스트로 잡을 수 없다(매니저 안에서 만들어지는 값이다). 시드를 정하는 한 줄을 기본 생성자로 되돌리면 같은 문제가 다시 생기므로 코드 주석으로 이유를 밝혀 둔다.
   - 게임을 켜 둔 채 자정이 지나면, 세 시점 중 하나가 오기 전까지 `RedDot`과 팝업이 전날 상태로 남는다. 기기 시계 조작은 막지 못한다(서버 시각 도입 때 다룬다).
 - **다른 안**:
   - 출석과 같은 코드를 룰렛 매니저에 한 벌 더 둔다: 다른 기능을 건드리지 않지만, 같은 규칙이 두 곳에 생겨 어긋날 수 있어 고르지 않았다.
   - 공통 부모 클래스 `DailyManagerBase<T> : SingletonBehaviour<T>`에 날짜 처리를 넣는다: `OnApplicationPause`까지 모을 수 있지만, 상속 단계가 늘고 매니저마다 이벤트가 달라 부모가 이벤트를 다루기 어색해 고르지 않았다.
   - `IClock`, `IRandom` 인터페이스 주입: 매니저에서도 날짜·난수를 바꿔 끼울 수 있지만 구현이 하나뿐이라 과한 추상화라서 고르지 않았다(출석 ADR-002와 같은 판단).
   - `UnityEngine.Random.value`: Unity 난수로 통일되지만 1이 나오는 경우를 따로 막아야 해서 고르지 않았다. 엔티티의 `Min` 보정은 만일을 위한 두 번째 방어선으로만 둔다.
+  - 기본 시드의 `new System.Random()`: 코드가 가장 짧지만 위 이유로 실행 때마다 첫 결과가 한 칸으로 몰려 고르지 않았다(구현 중 Play에서 확인해 시드를 바꿨다).
 
 ## ADR-003: 돌리기를 "시작"과 "완료" 두 단계로 나누고, 누른 날과 "도는 중"은 매니저가 메모리에만 든다
 
