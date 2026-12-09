@@ -529,4 +529,92 @@ public class RouletteTests
         // 확인: 이전 예정 결과가 아니라 난수대로 5번이어야 한다.
         Assert.That(slot, Is.EqualTo(5));
     }
+
+    // ---------- 날짜 경계 시나리오 (spec-fixed.md '돌리기 규칙', '엣지 케이스') ----------
+
+    [Test]
+    public void 자정_직전에_눌러_자정_뒤에_멈추면_누른_날_어제의_쓴_횟수가_늘고_날짜는_어제다()
+    {
+        // 준비: 어제 2번 썼고 어제 마지막 회차를 눌러 예정 결과가 있는 기록을 만든다.
+        Roulette roulette = new Roulette(DailyCount, 2, Yesterday, 2);
+
+        // 실행: 자정이 지난 뒤 멈췄지만 누른 날(어제) 기준으로 기록한다.
+        roulette.RecordSpin(Yesterday);
+
+        // 확인: 쓴 횟수 3, 마지막 날짜 어제 그대로여야 한다.
+        Assert.That(roulette.UsedCount, Is.EqualTo(3));
+        Assert.That(roulette.LastSpunDate, Is.EqualTo(Yesterday));
+    }
+
+    [Test]
+    public void 자정_직전에_눌러_자정_뒤에_멈추면_새_날의_남은_횟수는_하루_횟수_그대로다()
+    {
+        // 준비: 어제 2번 썼고 어제 마지막 회차를 눌러 예정 결과가 있는 기록을 만든다.
+        Roulette roulette = new Roulette(DailyCount, 2, Yesterday, 2);
+
+        // 실행: 누른 날(어제) 기준으로 기록한다.
+        roulette.RecordSpin(Yesterday);
+
+        // 확인: 오늘 기준 남은 횟수가 줄지 않은 3(RemainingText 3/3)이어야 한다.
+        Assert.That(roulette.GetRemainingCount(Today), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 어제_눌렀다가_꺼져_예정_결과가_남은_채_오늘_누르면_그_칸이_나오고_오늘_첫_회로_기록된다()
+    {
+        // 준비: 어제 3번 다 썼고 예정 결과 4번이 남은 기록을 만든다.
+        Roulette roulette = new Roulette(DailyCount, 3, Yesterday, 4);
+
+        // 실행: 오늘 난수 0.0으로 칸을 뽑고 오늘 누른 회차를 기록한다.
+        int slot = roulette.ReserveSlot(0.0);
+        roulette.RecordSpin(Today);
+
+        // 확인: 난수가 아니라 예정 결과 4번이 나오고, 쓴 횟수 1, 마지막 날짜 오늘이어야 한다.
+        Assert.That(slot, Is.EqualTo(4));
+        Assert.That(roulette.UsedCount, Is.EqualTo(1));
+        Assert.That(roulette.LastSpunDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 어제_3회를_다_썼어도_오늘_첫_회를_돌리면_남은_횟수가_3에서_2가_된다()
+    {
+        // 준비: 어제 3번 다 쓴 기록을 만든다.
+        Roulette roulette = new Roulette(DailyCount, 3, Yesterday, null);
+        int before = roulette.GetRemainingCount(Today);
+
+        // 실행: 오늘 첫 회를 뽑고 멈춰 기록한다.
+        roulette.ReserveSlot(0.5);
+        roulette.RecordSpin(Today);
+
+        // 확인: 돌리기 전 3, 돌린 뒤 2여야 한다.
+        Assert.That(before, Is.EqualTo(3));
+        Assert.That(roulette.GetRemainingCount(Today), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 시계를_뒤로_돌려도_남은_횟수가_다시_채워지지_않고_기록하면_계속_줄어든다()
+    {
+        // 준비: 내일 2번 쓴 기록을 만들고 예정 결과를 뽑는다(오늘이 마지막 날짜보다 앞이다).
+        Roulette roulette = new Roulette(DailyCount, 2, Tomorrow, null);
+        int before = roulette.GetRemainingCount(Today);
+        roulette.ReserveSlot(0.5);
+
+        // 실행: 오늘 누른 회차를 기록한다.
+        roulette.RecordSpin(Today);
+
+        // 확인: 하루 횟수로 돌아가지 않고 1에서 0으로 줄고, 마지막 날짜는 내일 그대로여야 한다.
+        Assert.That(before, Is.EqualTo(1));
+        Assert.That(roulette.GetRemainingCount(Today), Is.EqualTo(0));
+        Assert.That(roulette.LastSpunDate, Is.EqualTo(Tomorrow));
+    }
+
+    [Test]
+    public void 시계를_앞으로_돌리면_막지_않고_다시_채워진다()
+    {
+        // 준비: 오늘 3번 다 쓴 기록을 만든다.
+        Roulette roulette = new Roulette(DailyCount, 3, Today, null);
+
+        // 실행과 확인: 5일 뒤로 시계를 돌리면 남은 횟수가 하루 횟수로 다시 채워져야 한다.
+        Assert.That(roulette.GetRemainingCount(Today.AddDays(5)), Is.EqualTo(3));
+    }
 }

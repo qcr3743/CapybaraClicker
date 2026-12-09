@@ -24,7 +24,10 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     // 그래서 값이 고르게 퍼지는 Guid 해시로 시드를 정한다.
     private readonly System.Random _random = new System.Random(Guid.NewGuid().GetHashCode());
 
-    // 룰렛 기록이나 도는 중 상태가 바뀌면 알린다. 누가 듣는지는 모른다.
+    // 날짜가 바뀌었는지 알려 주는 감지기. Awake에서 만들고 저장하지 않는다.
+    private DateChangeDetector _dateChangeDetector;
+
+    // 룰렛 기록이나 도는 중 상태, 날짜가 바뀌면 알린다. 누가 듣는지는 모른다.
     public event Action OnRouletteChanged;
 
     // 칸별 젬 개수, 하루 무료 횟수, 회전 시간을 읽는 곳.
@@ -90,6 +93,21 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
         // 하루 횟수는 설정에서 받아 기록을 만든다.
         _roulette = new Roulette(_settings.DailyFreeCount, usedCount, lastSpunDate, pendingSlot);
+
+        // 지금 오늘 날짜를 마지막으로 확인한 날짜로 둔다.
+        _dateChangeDetector = new DateChangeDetector(GetToday());
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        // 앱을 내릴 때나 Awake가 끝나기 전에는 아무것도 하지 않는다.
+        if (pauseStatus || _dateChangeDetector == null)
+        {
+            return;
+        }
+
+        // 앱에 복귀하면 날짜가 바뀌었는지 다시 확인한다. 자정은 실시간으로 감지하지 않는다.
+        CheckDateChanged();
     }
 
     public IReadOnlyRoulette Get()
@@ -104,6 +122,19 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         return DeviceDate.Today;
     }
 
+    // 날짜가 바뀌었으면 구독자에게 알린다. 팝업을 열 때, 앱에 복귀할 때, 돌리기를 누를 때 부른다
+    public void CheckDateChanged()
+    {
+        // 오늘 날짜가 마지막으로 확인한 날짜와 같으면 아무것도 하지 않는다. 시계를 뒤로 돌린 경우는 바뀐 것으로 본다.
+        if (!_dateChangeDetector.HasChanged(GetToday()))
+        {
+            return;
+        }
+
+        // 날짜가 바뀌었음을 구독자에게 알린다. 남은 횟수는 읽을 때마다 오늘 날짜로 계산하므로 저장 값은 바꾸지 않는다.
+        OnRouletteChanged?.Invoke();
+    }
+
     // 돌릴 수 있으면 누른 날을 기억하고 결과 칸을 정해 slot에 담아 true. 도는 중이거나 남은 횟수가 없으면 false
     public bool TryStartSpin(out int slot)
     {
@@ -114,6 +145,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         {
             return false;
         }
+
+        // 누르기 전에 날짜가 바뀌었는지 다시 확인한다. 바뀌었으면 화면이 먼저 새 날짜로 다시 그려진다.
+        CheckDateChanged();
 
         // 오늘 날짜로 남은 횟수를 다시 확인한다. 없으면 시작하지 않는다.
         DateTime today = GetToday();

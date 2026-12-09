@@ -71,6 +71,9 @@ public class UI_RoulettePopup : MonoBehaviour
 
     public void Open()
     {
+        // 그리기 전에 날짜가 바뀌었는지 매니저에 확인을 요청한다.
+        RouletteManager.Instance.CheckDateChanged();
+
         // 지난번에 받은 젬 문구는 지운다.
         _lastGemAmount = 0;
 
