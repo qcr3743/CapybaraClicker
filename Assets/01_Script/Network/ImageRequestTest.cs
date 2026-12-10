@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
-public class TextureRequestTest : MonoBehaviour
+public class ImageRequestTest : MonoBehaviour
 {
     [SerializeField] private string _url = "https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png";
 
@@ -11,10 +11,10 @@ public class TextureRequestTest : MonoBehaviour
     
     private void Start()
     {
-        StartCoroutine(GetTexture());
+        StartCoroutine(GetImage());
     }
     
-    private IEnumerator GetTexture()
+    private IEnumerator GetImage()
     {
         // HTTP 웹서버는
         // 요청을 보내면
@@ -33,12 +33,12 @@ public class TextureRequestTest : MonoBehaviour
             yield break;
         }
         
-        // 3. 받은 본문을 텍스처로 꺼내 화면의 RawImage에 넣는다
-        Texture2D texture = DownloadHandlerTexture.GetContent(request);
-        _rawImage.texture = texture;
+        // 3. 받은 본문을 이미지로 꺼내 화면의 RawImage에 넣는다
+        Texture2D image = DownloadHandlerTexture.GetContent(request);
+        _rawImage.texture = image;
 
         // 4. RawImage 크기를 받은 이미지 크기에 맞춘다
         _rawImage.SetNativeSize();
-        Debug.Log($"받은 이미지 크기: {texture.width} x {texture.height}");
+        Debug.Log($"받은 이미지 크기: {image.width} x {image.height}");
     }
 }
