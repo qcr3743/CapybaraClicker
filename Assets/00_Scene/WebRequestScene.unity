@@ -414,6 +414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e867813d7944e14fb310a415f5c358c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TextRequest
+  _url: http://127.0.0.1:8000/hello
 --- !u!4 &618947966
 Transform:
   m_ObjectHideFlags: 0
@@ -440,7 +441,7 @@ GameObject:
   - component: {fileID: 1400597832}
   - component: {fileID: 1400597831}
   m_Layer: 0
-  m_Name: TextureRequestTest
+  m_Name: ImageRequestTest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -458,6 +459,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f4a5da5eee5cf2458c1d112ea03a40d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TextureRequestTest
+  _url: https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png
   _rawImage: {fileID: 308921978}
 --- !u!4 &1400597832
 Transform:
