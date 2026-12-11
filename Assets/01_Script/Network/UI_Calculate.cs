@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -36,19 +37,19 @@ public class UI_Calculate : MonoBehaviour
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("+"))
         {
-            StartCoroutine(RequestCalculate("add"));
+            RequestCalculate("add");
         }
         if (GUILayout.Button("-"))
         {
-            StartCoroutine(RequestCalculate("sub"));
+            RequestCalculate("sub");
         }
         if (GUILayout.Button("*"))
         {
-            StartCoroutine(RequestCalculate("mul"));
+            RequestCalculate("mul");
         }
         if (GUILayout.Button("/"))
         {
-            StartCoroutine(RequestCalculate("div"));
+            RequestCalculate("div");
         }
         GUILayout.EndHorizontal();
         GUI.enabled = true;
@@ -60,7 +61,7 @@ public class UI_Calculate : MonoBehaviour
         GUILayout.EndArea();
     }
 
-    private IEnumerator RequestCalculate(string operation)
+    private async Task RequestCalculate(string operation)
     {
         _isRequesting = true;
         _resultText = "...";
@@ -70,12 +71,12 @@ public class UI_Calculate : MonoBehaviour
 
         // 2. GET 요청을 보내고 응답을 기다린다.
         using UnityWebRequest request = UnityWebRequest.Get(url);
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
         // 3. 성공이면 받은 본문을 그대로, 실패면 실패 종류와 상태 코드, 서버가 보낸 이유를 적는다.
         if (request.result == UnityWebRequest.Result.Success)
         {
-            _resultText = request.downloadHandler.text;
+            _resultText = request.downloadHandler.text;     // ← 이 줄이 빠졌던 것
         }
         else
         {
