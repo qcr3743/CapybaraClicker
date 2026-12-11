@@ -3,16 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 테이블을 연결·검사해 7일치 보상을 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내며, 수령하면 저장하고 알리는 매니저.
+// 서버에서 7일치 출석 보상표를 받아 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내며, 수령하면 저장하고 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     // 로그인한 이메일이 없을 때 돌아갈 씬.
     private const string LoginSceneName = "LoginScene";
 
+    // 이슈 3에서 SO와 함께 지운다. 더 읽지 않는다.
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
+
+    // 보상표 CSV를 받을 서버 주소.
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance_reward";
 
     // 출석 기록을 저장하고 불러오는 곳. 어떻게 저장하는지는 모른다.
     private IAttendanceRepository _repository;
+
+    // 보상표를 받아 오는 곳. 어디서 받는지는 모른다.
+    private IAttendanceRewardRepository _rewardRepository;
+
+    // 받아서 검사를 통과한 보상표. 받기 전에는 null.
+    private AttendanceRewardTable _loadedRewardTable;
 
     // 출석 기록 엔티티. 이 매니저만 들고 있다.
     private Attendance _attendance;
@@ -23,8 +33,14 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석 기록이 바뀌면 알린다. 누가 듣는지는 모른다.
     public event Action OnAttendanceChanged;
 
-    // 테이블의 7줄을 1일차부터 그대로 내보낸다.
-    public IReadOnlyList<AttendanceReward> Rewards => _rewardTable.Rewards;
+    // 보상표를 받아 검사까지 통과하면 한 번 알린다.
+    public event Action OnRewardsLoaded;
+
+    // 보상표를 받아 검사까지 통과했는지.
+    public bool IsRewardsLoaded { get; private set; }
+
+    // 받은 보상표의 1~7일차 보상. 받기 전에는 빈 목록.
+    public IReadOnlyList<AttendanceReward> Rewards => _loadedRewardTable != null ? _loadedRewardTable.Rewards : Array.Empty<AttendanceReward>();
 
     protected override void Awake()
     {
@@ -35,15 +51,6 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             return;
         }
-
-        // 테이블이 연결되지 않았으면 쓸 수 없다.
-        if (_rewardTable == null)
-        {
-            throw new InvalidOperationException($"{nameof(AttendanceManager)}: 출석 보상 테이블(AttendanceRewardTableSO)이 연결되지 않았습니다.");
-        }
-
-        // 테이블이 7줄이고 값이 올바른지 확인한다.
-        _rewardTable.Validate();
 
         // 로그인한 이메일을 받는다. 로그인하지 않고 GameScene을 바로 플레이했으면 없다.
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
@@ -61,6 +68,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             // 이메일을 넘겨 계정마다 따로 읽는 저장소를 만든다.
             _repository = new PlayerPrefsAttendanceRepository(email);
+
+            // 서버 주소를 넘겨 보상표를 받아 오는 저장소를 만든다.
+            _rewardRepository = new ServerAttendanceRewardRepository(_rewardTableUrl);
         }
 
         // 저장된 기록을 불러온다. 저장소가 없으면 씬이 바뀌기 전까지 받은 적 없음으로 둔다.
@@ -73,11 +83,38 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         }
 
         // 받은 칸 수가 손상돼 범위 밖이면 0~DayCount로 맞춰 기록을 만든다.
-        int claimedCount = Mathf.Clamp(savedCount, 0, AttendanceRewardTableSO.DayCount);
+        int claimedCount = Mathf.Clamp(savedCount, 0, AttendanceRewardTable.DayCount);
         _attendance = new Attendance(claimedCount, lastClaimedDate);
 
         // 지금 오늘 날짜를 마지막으로 확인한 날짜로 둔다.
         _dateChangeDetector = new DateChangeDetector(GetToday());
+
+        // 로그인한 경우에만 보상표 받기를 시작한다. 다 받을 때까지 기다리지 않는다.
+        if (_rewardRepository != null)
+        {
+            _ = LoadRewardsAsync();
+        }
+    }
+
+    private async Awaitable LoadRewardsAsync()
+    {
+        // 저장소에서 보상 목록을 받는다. 받는 중에 매니저가 사라지면 결과를 버린다.
+        IReadOnlyList<AttendanceReward> rewards;
+        try
+        {
+            rewards = await _rewardRepository.LoadAsync(destroyCancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        // 보상표를 만들어 day로 정렬해 둔다.
+        _loadedRewardTable = new AttendanceRewardTable(rewards);
+
+        // 받았음을 표시하고 구독자에게 알린다.
+        IsRewardsLoaded = true;
+        OnRewardsLoaded?.Invoke();
     }
 
     private void OnApplicationPause(bool pauseStatus)

@@ -72,9 +72,9 @@ public class UI_AttendancePopup : MonoBehaviour
     private void Refresh()
     {
         // 칸이 7개로 연결되지 않았으면 그리지 않는다.
-        if (_slots == null || _slots.Length != AttendanceRewardTableSO.DayCount)
+        if (_slots == null || _slots.Length != AttendanceRewardTable.DayCount)
         {
-            Debug.LogError($"{nameof(UI_AttendancePopup)}: 칸은 {AttendanceRewardTableSO.DayCount}개를 연결해야 합니다. (지금 {(_slots == null ? 0 : _slots.Length)}개)");
+            Debug.LogError($"{nameof(UI_AttendancePopup)}: 칸은 {AttendanceRewardTable.DayCount}개를 연결해야 합니다. (지금 {(_slots == null ? 0 : _slots.Length)}개)");
             return;
         }
 

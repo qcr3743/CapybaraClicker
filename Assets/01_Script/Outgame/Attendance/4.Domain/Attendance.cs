@@ -8,15 +8,15 @@ public class Attendance : IReadOnlyAttendance
     public DateTime? LastClaimedDate { get; private set; }
 
     // 받은 칸 수가 DayCount면 한 바퀴를 다 받은 것이다
-    private bool IsCycleComplete => ClaimedCount == AttendanceRewardTableSO.DayCount;
+    private bool IsCycleComplete => ClaimedCount == AttendanceRewardTable.DayCount;
 
     // 받은 칸 수 0~DayCount를 검사하고 담는다
     public Attendance(int claimedCount, DateTime? lastClaimedDate)
     {
         // 받은 칸 수는 0~DayCount여야 한다.
-        if (claimedCount < 0 || claimedCount > AttendanceRewardTableSO.DayCount)
+        if (claimedCount < 0 || claimedCount > AttendanceRewardTable.DayCount)
         {
-            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0~{AttendanceRewardTableSO.DayCount}이어야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0~{AttendanceRewardTable.DayCount}이어야 합니다.");
         }
 
         // 받은 칸 수를 담는다.
@@ -57,9 +57,9 @@ public class Attendance : IReadOnlyAttendance
     public AttendanceSlotState GetSlotState(int day, DateTime today)
     {
         // day는 1~DayCount여야 한다.
-        if (day < 1 || day > AttendanceRewardTableSO.DayCount)
+        if (day < 1 || day > AttendanceRewardTable.DayCount)
         {
-            throw new ArgumentOutOfRangeException(nameof(day), day, $"day는 1~{AttendanceRewardTableSO.DayCount}이어야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(day), day, $"day는 1~{AttendanceRewardTable.DayCount}이어야 합니다.");
         }
 
         // 한 바퀴를 다 받았고 오늘 받을 수 있으면 새 바퀴이므로 받은 칸이 없다.
