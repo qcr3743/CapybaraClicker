@@ -98,19 +98,25 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     private async Awaitable LoadRewardsAsync()
     {
-        // 저장소에서 보상 목록을 받는다. 받는 중에 매니저가 사라지면 결과를 버린다.
-        IReadOnlyList<AttendanceReward> rewards;
         try
         {
-            rewards = await _rewardRepository.LoadAsync(destroyCancellationToken);
+            // 저장소에서 보상 목록을 받는다.
+            IReadOnlyList<AttendanceReward> rewards = await _rewardRepository.LoadAsync(destroyCancellationToken);
+
+            // 보상표를 만들어 규칙을 검사하고 day로 정렬해 둔다.
+            _loadedRewardTable = new AttendanceRewardTable(rewards);
         }
         catch (OperationCanceledException)
         {
+            // 받는 중에 매니저가 사라졌으면 결과를 버리고 오류로 남기지 않는다.
             return;
         }
-
-        // 보상표를 만들어 day로 정렬해 둔다.
-        _loadedRewardTable = new AttendanceRewardTable(rewards);
+        catch (Exception exception)
+        {
+            // 받기 실패·형식 오류·규칙 위반이면 원인을 남기고, 받기 전 상태로 둔 채 다시 받지 않는다.
+            Debug.LogError($"{nameof(AttendanceManager)}: 출석 보상표를 쓸 수 없습니다. {exception.GetType().Name}: {exception.Message}");
+            return;
+        }
 
         // 받았음을 표시하고 구독자에게 알린다.
         IsRewardsLoaded = true;

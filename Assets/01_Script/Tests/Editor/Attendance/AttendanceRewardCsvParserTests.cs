@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CsvHelper;
 using NUnit.Framework;
 
 // 출석 보상표 CSV 파서가 spec-fixed.md 「CSV 형식」대로 줄을 읽는지 확인하는 테스트.
@@ -202,6 +203,95 @@ public class AttendanceRewardCsvParserTests
 
         // 확인: ArgumentNullException이 나야 한다.
         Assert.Throws<ArgumentNullException>(parse);
+    }
+
+
+    [Test]
+    public void 헤더가_day_type이라_amount_칸이_없으면_KeyNotFoundException을_던진다()
+    {
+        // 준비와 실행: 헤더에서 amount 칸만 뺀 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("day,type,amount", "day,type");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: KeyNotFoundException이 나야 한다.
+        Assert.Throws<KeyNotFoundException>(parse);
+    }
+
+    [Test]
+    public void Parse는_4번째_줄이_4_Gem처럼_칸이_모자라면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 4번째 줄을 4,Gem으로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("4,Gem,4000", "4,Gem");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
+    }
+
+    [Test]
+    public void Parse는_3번째_줄의_amount가_abc면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 3번째 줄의 amount를 abc로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("3,Gold,3000", "3,Gold,abc");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
+    }
+
+    [Test]
+    public void Parse는_3번째_줄의_amount가_빈_값이면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 3번째 줄의 amount를 빈 값(3,Gold,)으로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("3,Gold,3000", "3,Gold,");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
+    }
+
+    [Test]
+    public void Parse는_3번째_줄의_day가_x면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 3번째 줄의 day를 x로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("3,Gold,3000", "x,Gold,3000");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
+    }
+
+    [Test]
+    public void Parse는_3번째_줄의_type이_1이면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 3번째 줄의 type을 1로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("3,Gold,3000", "3,1,3000");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
+    }
+
+    [Test]
+    public void Parse는_3번째_줄의_type이_Diamond면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 3번째 줄의 type을 Diamond로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("3,Gold,3000", "3,Diamond,3000");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
+    }
+
+    [Test]
+    public void Parse는_3번째_줄의_type이_0이면_CsvFormatException을_던진다()
+    {
+        // 준비와 실행: 3번째 줄의 type을 0으로 바꾼 CSV를 파싱한다.
+        string csv = SpecCsv.Replace("3,Gold,3000", "3,0,3000");
+        TestDelegate parse = () => AttendanceRewardCsvParser.Parse(csv);
+
+        // 확인: CsvFormatException이 나야 한다.
+        Assert.Throws<CsvFormatException>(parse);
     }
 
     // 줄 하나를 "day,type,amount" 글로 바꾼다. 세 값을 한 번에 비교하기 위해 쓴다.

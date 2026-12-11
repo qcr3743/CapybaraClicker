@@ -129,6 +129,197 @@ public class AttendanceRewardTests
         Assert.Throws<ArgumentNullException>(create);
     }
 
+
+    [Test]
+    public void day_1에서_6인_6개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: day 1~6인 6개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewards(1, 2, 3, 4, 5, 6));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void day_1에서_6인_6개_보상이면_예외_메시지에_6줄이_들어_있다()
+    {
+        // 준비와 실행: day 1~6인 6개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewards(1, 2, 3, 4, 5, 6));
+
+        // 확인: ArgumentException의 메시지에 6줄이 들어 있어야 한다.
+        Assert.That(create, Throws.ArgumentException.With.Message.Contains("6줄"));
+    }
+
+    [Test]
+    public void day_1에서_7에_day_1을_하나_더한_8개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: day 1~7에 day 1을 하나 더한 8개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewards(1, 2, 3, 4, 5, 6, 7, 1));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void day_1에서_7에_day_1을_하나_더한_8개_보상이면_예외_메시지에_8줄이_들어_있다()
+    {
+        // 준비와 실행: day 1~7에 day 1을 하나 더한 8개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewards(1, 2, 3, 4, 5, 6, 7, 1));
+
+        // 확인: ArgumentException의 메시지에 8줄이 들어 있어야 한다.
+        Assert.That(create, Throws.ArgumentException.With.Message.Contains("8줄"));
+    }
+
+    [Test]
+    public void 빈_목록이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 빈 목록으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(new List<AttendanceReward>());
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void day가_1_2_3_3_4_5_6으로_day_3이_두_번이고_day_7이_없는_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: day 3이 두 번이고 day 7이 없는 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewards(1, 2, 3, 3, 4, 5, 6));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void day가_0_1_2_3_4_5_6인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: day가 0~6인 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateGemRewards(0, 1, 2, 3, 4, 5, 6));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void day가_2_3_4_5_6_7_8인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: day가 2~8인 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateGemRewards(2, 3, 4, 5, 6, 7, 8));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_0인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 3일차 양만 0으로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, 0));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_0인_7개_보상이면_예외_메시지에_3일차가_들어_있다()
+    {
+        // 준비와 실행: 3일차 양만 0으로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, 0));
+
+        // 확인: ArgumentException의 메시지에 3일차가 들어 있어야 한다.
+        Assert.That(create, Throws.ArgumentException.With.Message.Contains("3일차"));
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_마이너스_10인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 3일차 양만 -10으로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, -10));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_마이너스_10인_7개_보상이면_예외_메시지에_3일차가_들어_있다()
+    {
+        // 준비와 실행: 3일차 양만 -10으로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, -10));
+
+        // 확인: ArgumentException의 메시지에 3일차가 들어 있어야 한다.
+        Assert.That(create, Throws.ArgumentException.With.Message.Contains("3일차"));
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_NaN인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 3일차 양만 NaN으로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, double.NaN));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_NaN인_7개_보상이면_예외_메시지에_3일차가_들어_있다()
+    {
+        // 준비와 실행: 3일차 양만 NaN으로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, double.NaN));
+
+        // 확인: ArgumentException의 메시지에 3일차가 들어 있어야 한다.
+        Assert.That(create, Throws.ArgumentException.With.Message.Contains("3일차"));
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_양의_무한대인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 3일차 양만 양의 무한대로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, double.PositiveInfinity));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_양의_무한대인_7개_보상이면_예외_메시지에_3일차가_들어_있다()
+    {
+        // 준비와 실행: 3일차 양만 양의 무한대로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, double.PositiveInfinity));
+
+        // 확인: ArgumentException의 메시지에 3일차가 들어 있어야 한다.
+        Assert.That(create, Throws.ArgumentException.With.Message.Contains("3일차"));
+    }
+
+    [Test]
+    public void 생성자는_3일차_양이_0점001인_7개_보상이면_예외를_던지지_않는다()
+    {
+        // 준비와 실행: 3일차 양만 0.001로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(3, CurrencyType.Gold, 0.001));
+
+        // 확인: 예외가 나지 않아야 한다.
+        Assert.DoesNotThrow(create);
+    }
+
+    [Test]
+    public void 생성자는_2일차_재화_종류가_CurrencyType_Count인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 2일차 재화 종류만 CurrencyType.Count로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(2, CurrencyType.Count, 999));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
+    [Test]
+    public void 생성자는_2일차_재화_종류가_CurrencyType_마이너스_1인_7개_보상이면_ArgumentException을_던진다()
+    {
+        // 준비와 실행: 2일차 재화 종류만 (CurrencyType)(-1)로 바꾼 7개 보상으로 보상표를 만든다.
+        TestDelegate create = () => new AttendanceRewardTable(CreateRewardsWith(2, (CurrencyType)(-1), 999));
+
+        // 확인: ArgumentException이 나야 한다.
+        Assert.Throws<ArgumentException>(create);
+    }
+
     // 주어진 day 순서대로 보상을 만든다. 값은 spec-fixed.md 「CSV 형식」의 표를 따른다(3일차만 Gold 3000).
     private static IReadOnlyList<AttendanceReward> CreateRewards(params int[] days)
     {
@@ -138,6 +329,25 @@ public class AttendanceRewardTests
         foreach (int day in days)
         {
             rewards.Add(new AttendanceReward(day, types[day - 1], amounts[day - 1]));
+        }
+        return rewards;
+    }
+
+    // 올바른 7개 보상(day 1~7)에서 day일차만 주어진 재화 종류와 양으로 바꾼다.
+    private static IReadOnlyList<AttendanceReward> CreateRewardsWith(int day, CurrencyType currencyType, double amount)
+    {
+        var rewards = new List<AttendanceReward>(CreateRewards(1, 2, 3, 4, 5, 6, 7));
+        rewards[day - 1] = new AttendanceReward(day, currencyType, amount);
+        return rewards;
+    }
+
+    // 주어진 day마다 Gem 1000인 보상을 만든다. 1~7 밖의 day를 넣을 때 쓴다.
+    private static IReadOnlyList<AttendanceReward> CreateGemRewards(params int[] days)
+    {
+        var rewards = new List<AttendanceReward>();
+        foreach (int day in days)
+        {
+            rewards.Add(new AttendanceReward(day, CurrencyType.Gem, 1000));
         }
         return rewards;
     }
