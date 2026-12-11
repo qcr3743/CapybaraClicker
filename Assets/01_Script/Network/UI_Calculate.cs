@@ -69,7 +69,7 @@ public class UI_Calculate : MonoBehaviour
         // 1. 경로에 연산을, 쿼리에 두 숫자를 붙여 주소를 만든다. 예: /calculate/add?number1=1&number2=2
         string url = $"{_baseUrl}/{operation}?number1={UnityWebRequest.EscapeURL(_number1)}&number2={UnityWebRequest.EscapeURL(_number2)}";
 
-        // 2. GET 요청을 보내고 응답을 기다린다.
+        // 2. GET 요청을 보내고 응답을 비동기로 기다린다.
         using UnityWebRequest request = UnityWebRequest.Get(url);
         await request.SendWebRequest();
 
