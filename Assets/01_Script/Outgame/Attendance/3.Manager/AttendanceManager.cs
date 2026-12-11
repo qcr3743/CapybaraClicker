@@ -9,9 +9,6 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 로그인한 이메일이 없을 때 돌아갈 씬.
     private const string LoginSceneName = "LoginScene";
 
-    // 이슈 3에서 SO와 함께 지운다. 더 읽지 않는다.
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
-
     // 보상표 CSV를 받을 서버 주소.
     [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance_reward";
 

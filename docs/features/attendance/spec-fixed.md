@@ -20,7 +20,7 @@
 
 ## 보상
 
-기획 테이블 ScriptableObject `Assets/07_Data/AttendanceRewardTable.asset`에 둔다. 슬롯 텍스트와 실제 지급 모두 이 테이블을 읽는다.
+보상표는 게임 서버의 CSV(`/tables/attendance_reward`)에서 받는다. 슬롯 텍스트와 실제 지급 모두 이 표를 읽는다. 받는 방법과 규칙은 [../attendance-csv/spec-fixed.md](../attendance-csv/spec-fixed.md)를 따른다. 아래 표는 처음 기획 값이고, 실제 값은 서버 표가 정한다.
 
 | 1일차 | 2일차 | 3일차 | 4일차 | 5일차 | 6일차 | 7일차 |
 | --- | --- | --- | --- | --- | --- | --- |
