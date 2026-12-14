@@ -1,7 +1,16 @@
 using System.Collections;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.Networking;
+
+// Calculate/Add가 반환하는 JSON <-> Class 직렬화 객체
+[System.Serializable]
+public class CalculateResult
+{
+    public float result;
+}
+
 
 // 숫자 2개 입력칸과 연산 버튼 4개를 OnGUI로 그리고, 서버 /calculate/{연산}에 물어본 결과를 글자로 보여 주는 연습용 계산기.
 public class UI_Calculate : MonoBehaviour
@@ -76,7 +85,9 @@ public class UI_Calculate : MonoBehaviour
         // 3. 성공이면 받은 본문을 그대로, 실패면 실패 종류와 상태 코드, 서버가 보낸 이유를 적는다.
         if (request.result == UnityWebRequest.Result.Success)
         {
-            _resultText = request.downloadHandler.text;     // ← 이 줄이 빠졌던 것
+            string jsonText = request.downloadHandler.text;
+            CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(jsonText);
+            _resultText = calculateResult.result.ToString();
         }
         else
         {
