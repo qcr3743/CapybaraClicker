@@ -1495,6 +1495,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 4211521221772222666}
+  _iconImage: {fileID: 2658802494499777655}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 2515634476213366687}
   - {fileID: 5243079511635986155}
@@ -2506,6 +2509,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 5645574717779706162}
+  _iconImage: {fileID: 8393790245787680398}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 3545960024375413545}
   - {fileID: 586883207864240009}
@@ -3156,6 +3162,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 5055378624899162435}
+  _iconImage: {fileID: 8939073075916840703}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 4529991664441290956}
   - {fileID: 2275469939677479952}
@@ -4220,6 +4229,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 4064046890535654754}
+  _iconImage: {fileID: 163187967821032158}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 491571072753483435}
   - {fileID: 7108209138975505587}
@@ -4321,6 +4333,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 4152535731175510879}
+  _iconImage: {fileID: 253717487247092963}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 6962033446622048323}
   - {fileID: 316528593705025536}
@@ -5607,6 +5622,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 2405957881308689811}
+  _iconImage: {fileID: 1965269801438480943}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 1249242409777110732}
   - {fileID: 1181217912650833535}
@@ -7169,6 +7187,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _amountText: {fileID: 359870961559218974}
+  _iconImage: {fileID: 4529252545050743970}
+  _goldSprite: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _gemSprite: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _claimedObjects:
   - {fileID: 3302908021246154972}
   - {fileID: 5755191890213515924}
