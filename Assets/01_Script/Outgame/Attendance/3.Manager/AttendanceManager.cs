@@ -3,13 +3,23 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 테이블을 연결·검사해 7일치 보상을 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내며, 수령하면 저장하고 알리는 매니저.
+// 서버의 출석 보상 테이블(받지 못하면 연결된 기본 테이블)을 검사해 7일치 보상을 내보내고, 계정의 출석 기록을 불러와 읽기 전용으로 내보내며, 수령하면 저장하고 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     // 로그인한 이메일이 없을 때 돌아갈 씬.
     private const string LoginSceneName = "LoginScene";
 
+    // 서버에서 받기 전이나 받지 못했을 때 쓰는 기본 테이블.
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
+
+    // 출석 보상 테이블을 받는 서버 주소.
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/tables/attendance_reward";
+
+    // 출석 보상 테이블을 불러오는 곳. 어떻게 불러오는지는 모른다.
+    private IAttendanceRewardRepository _rewardRepository;
+
+    // 지금 쓰는 7일치 보상. 기본 테이블로 시작해 서버에서 받으면 바뀐다.
+    private IReadOnlyList<AttendanceReward> _rewards;
 
     // 출석 기록을 저장하고 불러오는 곳. 어떻게 저장하는지는 모른다.
     private IAttendanceRepository _repository;
@@ -20,11 +30,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 날짜가 바뀌었는지 알려 주는 감지기. Awake에서 만들고 저장하지 않는다.
     private DateChangeDetector _dateChangeDetector;
 
-    // 출석 기록이 바뀌면 알린다. 누가 듣는지는 모른다.
+    // 출석 기록이나 보상 테이블이 바뀌면 알린다. 누가 듣는지는 모른다.
     public event Action OnAttendanceChanged;
 
-    // 테이블의 7줄을 1일차부터 그대로 내보낸다.
-    public IReadOnlyList<AttendanceReward> Rewards => _rewardTable.Rewards;
+    // 지금 쓰는 보상 7줄을 1일차부터 그대로 내보낸다.
+    public IReadOnlyList<AttendanceReward> Rewards => _rewards;
 
     protected override void Awake()
     {
@@ -44,6 +54,10 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 테이블이 7줄이고 값이 올바른지 확인한다.
         _rewardTable.Validate();
+
+        // 서버에서 받기 전까지 기본 테이블을 쓴다.
+        _rewards = _rewardTable.Rewards;
+        _rewardRepository = new ServerAttendanceRewardRepository(_rewardTableUrl);
 
         // 로그인한 이메일을 받는다. 로그인하지 않고 GameScene을 바로 플레이했으면 없다.
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
@@ -78,6 +92,12 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 지금 오늘 날짜를 마지막으로 확인한 날짜로 둔다.
         _dateChangeDetector = new DateChangeDetector(GetToday());
+    }
+
+    private async void Start()
+    {
+        // 서버의 보상 테이블을 불러온다.
+        await LoadRewardsAsync();
     }
 
     private void OnApplicationPause(bool pauseStatus)
@@ -124,6 +144,33 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         }
 
         // 날짜가 바뀌었음을 구독자에게 알린다.
+        OnAttendanceChanged?.Invoke();
+    }
+
+    private async Awaitable LoadRewardsAsync()
+    {
+        // 저장소에서 보상 테이블을 받는다.
+        IReadOnlyList<AttendanceReward> rewards = await _rewardRepository.LoadRewardsAsync();
+
+        // 기다리는 동안 씬이 바뀌어 매니저가 사라졌거나, 받지 못했으면 기본 테이블을 그대로 둔다.
+        if (this == null || rewards == null)
+        {
+            return;
+        }
+
+        // 받은 테이블도 기본 테이블과 같은 규칙으로 검사한다. 잘못됐으면 오류를 남기고 기본 테이블을 그대로 둔다.
+        try
+        {
+            AttendanceRewardTableSO.Validate(rewards, $"{nameof(AttendanceManager)}: 서버의 출석 보상 테이블");
+        }
+        catch (InvalidOperationException exception)
+        {
+            Debug.LogException(exception, this);
+            return;
+        }
+
+        // 받은 테이블로 바꾸고 구독자에게 알린다.
+        _rewards = rewards;
         OnAttendanceChanged?.Invoke();
     }
 
