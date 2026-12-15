@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
 
 // 로그인 화면에서 이메일·비밀번호 입력을 받고, 성공하면 로딩 화면을 보이며 GameScene을 여는 UI 클래스.
 public class UI_Login : MonoBehaviour
@@ -83,7 +84,7 @@ public class UI_Login : MonoBehaviour
         }
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 이미 게임 씬을 불러오는 중이면 다시 처리하지 않는다.
         if (_isLoading)
@@ -92,7 +93,7 @@ public class UI_Login : MonoBehaviour
         }
 
         // 두 칸의 글자를 유스케이스에 넘겨 가입하거나 로그인한다.
-        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
         // 실패하면 이유를 한국어로 보여 준다.
         if (!result.IsSuccess)
