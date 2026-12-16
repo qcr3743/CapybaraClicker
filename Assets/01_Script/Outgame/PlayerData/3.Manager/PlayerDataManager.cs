@@ -24,7 +24,11 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 
     public async UniTask LoadAsync()
     {
-        _repository = new ServerPlayerDataRepository();
-        await _repository.LoadAsync();
+        // 새 저장소를 지역 변수로 만들어 서버에서 데이터를 불러온다.
+        ServerPlayerDataRepository repository = new ServerPlayerDataRepository();
+        await repository.LoadAsync();
+
+        // 불러오기가 성공한 뒤에만 저장소를 바꾼다. 실패하면 예외가 나서 여기까지 오지 않는다.
+        _repository = repository;
     }
 }

@@ -123,11 +123,10 @@ public class UI_Login : MonoBehaviour
         }
         catch (Exception e)
         {
-            // Todo. 여러 문제로 데이터 불러오기에 실패한다면
-            // 1. 3번 정도 재시도
-            // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작 유도
-            // 3. 최악: 새 데이터로 덮어쓴다
-            Debug.LogException(e);
+            // Todo. 실패 안내 팝업은 나중에 추가한다.
+
+            // 재시도까지 모두 실패한 최종 실패를 예외 메시지와 함께 경고로 남긴다.
+            Debug.LogWarning($"플레이어 데이터를 불러오지 못했습니다: {e.Message}");
 
             // 다시 시도할 수 있게 잠금을 푼다.
             SetInputLocked(false);
