@@ -45,15 +45,15 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         }
         else
         {
-            // 이메일을 넘겨 계정마다 따로 저장하는 저장소를 만든다
-            _repository = new PlayerPrefsCurrencyRepository(email);
+            // 통합 저장소를 쓴다
+            _repository = PlayerDataManager.Instance.CurrencyRepository;
         }
 
         // 모든 재화의 잔액을 불러와 Currency로 묶는다. 저장소가 없으면 씬이 바뀌기 전까지 0으로 둔다
         for (int i = 0; i < (int)CurrencyType.Count; i++)
         {
             CurrencyType type = (CurrencyType)i;
-            _balances[i] = new Currency(type, _repository != null ? _repository.Load(type) : 0d);
+            _balances[i] = _repository != null ? _repository.Load(type) : new Currency(type, 0d);
         }
     }
 
@@ -69,7 +69,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         _balances[index] += amount;
 
         // 바뀐 잔액을 저장한다
-        _repository.Save(amount.Type, _balances[index].Amount);
+        _repository.Save(_balances[index]);
 
         // 재화가 바뀌었음을 구독자에게 알린다
         OnCurrencyChanged?.Invoke(amount.Type);
@@ -94,7 +94,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         _balances[index] -= cost;
 
         // 바뀐 잔액을 저장한다
-        _repository.Save(cost.Type, _balances[index].Amount);
+        _repository.Save(_balances[index]);
 
         // 바뀐 종류를 구독자에게 알린다.
         OnCurrencyChanged?.Invoke(cost.Type);

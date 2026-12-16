@@ -58,14 +58,14 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
         else
         {
-            // 이메일을 넘겨 계정마다 따로 저장하는 저장소를 만든다.
-            _repository = new PlayerPrefsUpgradeRepository(email);
+            // 통합 저장소를 쓴다
+            _repository = PlayerDataManager.Instance.UpgradeRepository;
         }
 
         // 테이블의 줄마다 저장된 레벨을 불러와 업그레이드를 만든다. 저장소가 없으면 씬이 바뀌기 전까지 레벨 0으로 둔다. 최대 레벨이 줄었으면 범위 안으로 맞춘다.
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
-            int savedLevel = _repository != null ? _repository.Load(spec.Type) : 0;
+            int savedLevel = _repository != null ? _repository.LoadLevel(spec.Type) : 0;
             int level = Mathf.Clamp(savedLevel, 0, spec.MaxLevel);
             _upgrades.Add(spec.Type, new Upgrade(spec, level));
         }
@@ -86,7 +86,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
 
         // 오른 레벨을 저장한다.
-        _repository.Save(type, _upgrades[type].Level);
+        _repository.Save(_upgrades[type]);
 
         // 레벨이 올랐음을 구독자에게 알린다.
         OnUpgradeChanged?.Invoke(_upgrades[type]);

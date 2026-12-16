@@ -19,16 +19,16 @@ public class PlayerPrefsUpgradeRepository : IUpgradeRepository
         _keyPrefix = $"{email}_Upgrade_";
     }
 
-    public int Load(UpgradeType type)
+    public int LoadLevel(UpgradeType type)
     {
         // 저장된 값이 없으면 레벨 0으로 시작한다
         return PlayerPrefs.GetInt(_keyPrefix + type, 0);
     }
 
-    public void Save(UpgradeType type, int level)
+    public void Save(Upgrade upgrade)
     {
         // 레벨을 정수로 적는다
-        PlayerPrefs.SetInt(_keyPrefix + type, level);
+        PlayerPrefs.SetInt(_keyPrefix + upgrade.Type, upgrade.Level);
 
         // 앱이 갑자기 꺼져도 남도록 디스크에 바로 쓴다
         PlayerPrefs.Save();
