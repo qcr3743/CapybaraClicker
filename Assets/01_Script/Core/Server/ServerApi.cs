@@ -9,7 +9,10 @@ public class ServerApi
 {
     // 서버 주소
     private const string BaseUrl = "http://127.0.0.1:8000";
-    
+
+    // 요청 하나가 응답을 기다리는 최대 시간(초)
+    private const int TimeoutSeconds = 5;
+
     // 유니태스크란 기존 C# 태스크를 좀 더 유니티에 맞게 개조한 외부 라이브러리
     // - 클래스 대신 구조체를 씀으로써 매번 메모리 힙 할당 x
     // - 유니티 이벤트 사이클에 맞춘 여러 추가 비동기 함수들이 있음
@@ -22,6 +25,9 @@ public class ServerApi
         // 2. GET 요청을 보낸다
         using (UnityWebRequest request = UnityWebRequest.Get(finalUrl))
         {
+            // 응답이 없으면 끊도록 타임아웃을 건다
+            request.timeout = TimeoutSeconds;
+
             // 3. 요청을 보낸다 (비동기 함수라서 기다려야함)
             try
             {
@@ -45,6 +51,9 @@ public class ServerApi
         // 2. POST 요청을 보낸다
         using (UnityWebRequest request = UnityWebRequest.Post(finalUrl, json, "application/json"))
         {
+            // 응답이 없으면 끊도록 타임아웃을 건다
+            request.timeout = TimeoutSeconds;
+
             // 3. 요청을 보낸다 (비동기 함수라서 기다려야함)
             try
             {

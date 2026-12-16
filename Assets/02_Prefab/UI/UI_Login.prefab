@@ -147,6 +147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3137000066224603003}
   - component: {fileID: 6224334446636109680}
+  - component: {fileID: 2132586025258416712}
   m_Layer: 5
   m_Name: LoginPanel
   m_TagString: Untagged
@@ -206,6 +207,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!225 &2132586025258416712
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338362934053018903}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &867586114011504396
 GameObject:
   m_ObjectHideFlags: 0
@@ -714,6 +727,7 @@ MonoBehaviour:
   _messageText: {fileID: 8340057811527050898}
   _loginButton: {fileID: 2040743001750857726}
   _loginPanel: {fileID: 338362934053018903}
+  _loginPanelCanvasGroup: {fileID: 2132586025258416712}
   _loadingPanel: {fileID: 2369267365005390134}
   _progressSlider: {fileID: 1964393160223976327}
   _progressText: {fileID: 8893447304025695150}
