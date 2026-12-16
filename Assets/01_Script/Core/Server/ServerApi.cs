@@ -30,7 +30,7 @@ public class ServerApi
 
             catch (Exception e)
             {
-                Debug.LogError($"서버 요청에 실패 했습니다.: {path}, {e.Message}");
+                LogRequestFailure(path, request.responseCode, e.Message);
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
@@ -53,10 +53,23 @@ public class ServerApi
 
             catch(Exception e)
             {
-                Debug.LogError($"서버 요청에 실패 했습니다.: {path}, {e.Message}");
+                LogRequestFailure(path, request.responseCode, e.Message);
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
         }
+    }
+
+    private static void LogRequestFailure(string path, long statusCode, string message)
+    {
+        // 4xx는 "이미 가입한 이메일"처럼 호출한 쪽이 상태 코드로 처리하는 실패라 경고로 남긴다
+        if (statusCode >= 400 && statusCode < 500)
+        {
+            Debug.LogWarning($"서버 요청에 실패 했습니다.: {path}, {message}");
+            return;
+        }
+
+        // 그 밖의 실패(연결 실패, 5xx)는 에러로 남긴다
+        Debug.LogError($"서버 요청에 실패 했습니다.: {path}, {message}");
     }
 }
