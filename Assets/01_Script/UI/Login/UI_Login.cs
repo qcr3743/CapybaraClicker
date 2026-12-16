@@ -16,6 +16,7 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _messageText;
     [SerializeField] private Button _loginButton;
     [SerializeField] private GameObject _loginPanel;
+    [SerializeField] private CanvasGroup _loginPanelCanvasGroup;
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
@@ -93,26 +94,31 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 두 칸의 글자를 유스케이스에 넘겨 가입하거나 로그인한다.
-        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
-
-        // 실패하면 이유를 한국어로 보여 준다.
-        if (!result.IsSuccess)
-        {
-            _messageText.text = GetFailMessage(result.FailReason);
-            return;
-        }
-
-        // 성공하면 로그인한 이메일을 안내 글과 Console에 남긴다.
-        string message = $"로그인 성공! {AccountManager.Instance.Email}";
-        _messageText.text = message;
-        Debug.Log(message);
+        // 첫 요청을 보내기 전에 로그인 화면의 입력을 모두 잠근다.
+        SetInputLocked(true);
 
         try
         {
+            // 두 칸의 글자를 유스케이스에 넘겨 가입하거나 로그인한다.
+            AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+
+            // 실패하면 이유를 한국어로 보여 주고 다시 입력할 수 있게 잠금을 푼다.
+            if (!result.IsSuccess)
+            {
+                _messageText.text = GetFailMessage(result.FailReason);
+                SetInputLocked(false);
+                return;
+            }
+
+            // 성공하면 로그인한 이메일을 안내 글과 Console에 남긴다.
+            string message = $"로그인 성공! {AccountManager.Instance.Email}";
+            _messageText.text = message;
+            Debug.Log(message);
+
+            // 서버에서 플레이어 데이터를 불러온다.
             await PlayerDataManager.Instance.LoadAsync();
-            
-            // 로딩 화면을 보이며 게임 씬을 불러온다.
+
+            // 로딩 화면을 보이며 게임 씬을 불러온다. 씬을 옮기므로 잠금은 풀지 않는다.
             StartCoroutine(LoadGameScene());
         }
         catch (Exception e)
@@ -122,14 +128,23 @@ public class UI_Login : MonoBehaviour
             // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작 유도
             // 3. 최악: 새 데이터로 덮어쓴다
             Debug.LogException(e);
+
+            // 다시 시도할 수 있게 잠금을 푼다.
+            SetInputLocked(false);
         }
+    }
+
+    private void SetInputLocked(bool isLocked)
+    {
+        // 다시 누르는 것을 막는 표시를 바꾼다.
+        _isLoading = isLocked;
+
+        // 로그인 패널 안의 입력칸과 버튼을 한꺼번에 잠그거나 푼다.
+        _loginPanelCanvasGroup.interactable = !isLocked;
     }
 
     private IEnumerator LoadGameScene()
     {
-        // 두 번 불러오지 않도록 불러오는 중임을 표시한다.
-        _isLoading = true;
-
         // 로그인 패널을 끄고 로딩 패널을 켠다.
         _loginPanel.SetActive(false);
         _loadingPanel.SetActive(true);
