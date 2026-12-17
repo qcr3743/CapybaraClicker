@@ -60,7 +60,9 @@ public class ServerAuthService : IAuthService
         // 성공 응답이면 가입에 성공한다.
         if (response.IsSuccess)
         {
-            return new AuthResult(true, null);
+            // 응답 본문에서 이메일과 액세스 토큰을 꺼낸다.
+            LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+            return new AuthResult(true, null, loginResponse.email, loginResponse.access_token);
         }
 
         // 400이면 이미 가입된 이메일로 본다.
@@ -68,12 +70,9 @@ public class ServerAuthService : IAuthService
         {
             return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
         }
-        
-        LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
-
 
         // 그 밖의 실패는 이유 없이 실패로 돌려준다.
-        return new AuthResult(false, null, loginResponse.email, loginResponse.access_token);
+        return new AuthResult(false, null);
     }
 
     public void LogOut()
