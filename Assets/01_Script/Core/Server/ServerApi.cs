@@ -17,7 +17,7 @@ public class ServerApi
     // - 클래스 대신 구조체를 씀으로써 매번 메모리 힙 할당 x
     // - 유니티 이벤트 사이클에 맞춘 여러 추가 비동기 함수들이 있음
     
-    public async static UniTask<ServerResponse> GetAsync(string path)
+    public async static UniTask<ServerResponse> GetAsync(string path, string token = null)
     {
         // 1. 주소와 경로를 합쳐서 최종 주소를 만듬   
         string finalUrl = BaseUrl + path;
@@ -31,6 +31,11 @@ public class ServerApi
             // 3. 요청을 보낸다 (비동기 함수라서 기다려야함)
             try
             {
+                if (!string.IsNullOrEmpty(token))
+                {
+                    request.SetRequestHeader("Authorization", "Bearer " + token);
+                }
+                
                 await request.SendWebRequest().ToUniTask();
             }
 
@@ -43,7 +48,7 @@ public class ServerApi
         }
     }
 
-    public async static UniTask<ServerResponse> PostAsync(string path, string json)
+    public async static UniTask<ServerResponse> PostAsync(string path, string json, string token = null)
     {
         // 1. 주소와 경로를 합쳐서 최종 주소를 만듬   
         string finalUrl = BaseUrl + path;
@@ -53,6 +58,11 @@ public class ServerApi
         {
             // 응답이 없으면 끊도록 타임아웃을 건다
             request.timeout = TimeoutSeconds;
+            
+            if (!string.IsNullOrEmpty(token))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + token);
+            }
 
             // 3. 요청을 보낸다 (비동기 함수라서 기다려야함)
             try

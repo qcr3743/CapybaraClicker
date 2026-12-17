@@ -7,6 +7,13 @@ using UnityEngine;
 // 서버에서 받은 플레이어 데이터를 캐시에 들고, 재화와 업그레이드 레벨을 읽고 쓰는 저장소
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
+    private string _token;
+
+    public ServerPlayerDataRepository(string token)
+    {
+        _token = token;
+    }
+    
     // 로드 요청을 보내는 총 횟수(처음 1번 + 재시도 2번)
     private const int MaxLoadAttempts = 3;
 
@@ -33,7 +40,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
         for (int attempt = 1; attempt <= MaxLoadAttempts; attempt++)
         {
             // 서버에 플레이어 데이터를 요청한다
-            ServerResponse response = await ServerApi.GetAsync("/player");
+            ServerResponse response = await ServerApi.GetAsync("/player", _token);
 
             // 성공하면 캐시에 담고 끝낸다
             if (response.IsSuccess)
@@ -112,7 +119,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
                 _isDirty = false;
 
                 // 서버에 플레이어 데이터 전체를 보낸다
-                ServerResponse response = await ServerApi.PostAsync("/player", json);
+                ServerResponse response = await ServerApi.PostAsync("/player", json, _token);
 
                 if (response.IsSuccess)
                 {

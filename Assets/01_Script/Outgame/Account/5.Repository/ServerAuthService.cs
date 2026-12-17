@@ -34,7 +34,8 @@ public class ServerAuthService : IAuthService
         // 성공 응답이면 로그인에 성공한다.
         if (response.IsSuccess)
         {
-            return new AuthResult(true, null);
+            LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+            return new AuthResult(true, null, loginResponse.email, loginResponse.access_token);
         }
 
         // 401이면 비밀번호가 틀린 것으로 본다.
@@ -67,9 +68,12 @@ public class ServerAuthService : IAuthService
         {
             return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
         }
+        
+        LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+
 
         // 그 밖의 실패는 이유 없이 실패로 돌려준다.
-        return new AuthResult(false, null);
+        return new AuthResult(false, null, loginResponse.email, loginResponse.access_token);
     }
 
     public void LogOut()

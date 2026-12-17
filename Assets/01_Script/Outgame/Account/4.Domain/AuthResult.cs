@@ -6,13 +6,19 @@ public class AuthResult
 
     // 실패한 이유다. 성공했으면 null이다.
     public AuthFailReason? FailReason { get; }
+    
+    public string Email { get; }
+    public string AccessToken { get; }
 
-    public AuthResult(bool isSuccess, AuthFailReason? failReason)
+    public AuthResult(bool isSuccess, AuthFailReason? failReason, string email = null, string accessToken = null)
     {
         // 성공 여부를 담는다.
         IsSuccess = isSuccess;
 
         // 성공했으면 실패 이유를 남기지 않는다.
         FailReason = isSuccess ? null : failReason;
+        
+        Email = email;
+        AccessToken = accessToken;
     }
 }
